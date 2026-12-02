@@ -53,6 +53,15 @@
     <ClCompile Include="Graphics.cpp">
       <Filter>Core\Rendering</Filter>
     </ClCompile>
+    <ClCompile Include="Input.cpp">
+      <Filter>Core\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="KeyCode.h">
+      <Filter>Core\Input</Filter>
+    </ClCompile>
+    <ClCompile Include="Vector2.cpp">
+      <Filter>Core\Math</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Vector3.h">
@@ -108,6 +117,12 @@
     <ClInclude Include="Graphics.h">
       <Filter>Core\Rendering</Filter>
     </ClInclude>
+    <ClInclude Include="Input.h">
+      <Filter>Core\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Vector2.h">
+      <Filter>Core\Math</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Core">
@@ -148,6 +163,9 @@
     </Filter>
     <Filter Include="Core\Rendering">
       <UniqueIdentifier>{ecd86ebb-c061-466a-adfb-3e464f56bee5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\Input">
+      <UniqueIdentifier>{1eca07b3-55f3-42dd-9037-8990273693ac}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

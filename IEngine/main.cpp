@@ -1,5 +1,5 @@
-#include <GLFW/glfw3.h>
 #include "Graphics.h"
+#include "Input.h"
 #include "GameObject.h"
 #include "Transform.h"
 #include "MeshRenderer.h"
@@ -44,6 +44,7 @@ int main()
 	while (Graphics::IsWindowOpen())
 	{
 		Graphics::PollEvents();
+		Input::Tick();
 		Graphics::BeginFrame(0.1f, 0.1f, 0.15f, 1.0f, 0.0);
 
 		MonoBehaviourManager::UpdateComponents();
@@ -61,27 +62,27 @@ int main()
 		Vector3 pos = object->transform->GetPosition();
 		Vector3 scale = object->transform->GetLossyScale();
 
-		if (Graphics::IsKeyPressed(GLFW_KEY_W)) pos.y += moveSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_S)) pos.y -= moveSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_A)) pos.x -= moveSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_D)) pos.x += moveSpeed;
+		if (Input::GetKey(KeyCode::W)) pos.y += moveSpeed;
+		if (Input::GetKey(KeyCode::S)) pos.y -= moveSpeed;
+		if (Input::GetKey(KeyCode::A)) pos.x -= moveSpeed;
+		if (Input::GetKey(KeyCode::D)) pos.x += moveSpeed;
 
-		if (Graphics::IsKeyPressed(GLFW_KEY_Z)) pos.z -= moveSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_X)) pos.z += moveSpeed;
+		if (Input::GetKey(KeyCode::Z)) pos.z -= moveSpeed;
+		if (Input::GetKey(KeyCode::X)) pos.z += moveSpeed;
 
-		if (Graphics::IsKeyPressed(GLFW_KEY_RIGHT)) scale.x += scaleSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_LEFT)) scale.x -= scaleSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_UP)) scale.y += scaleSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_DOWN)) scale.y -= scaleSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_PERIOD)) scale.z += scaleSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_COMMA)) scale.z -= scaleSpeed;
+		if (Input::GetKey(KeyCode::Right)) scale.x += scaleSpeed;
+		if (Input::GetKey(KeyCode::Left)) scale.x -= scaleSpeed;
+		if (Input::GetKey(KeyCode::Up)) scale.y += scaleSpeed;
+		if (Input::GetKey(KeyCode::Down)) scale.y -= scaleSpeed;
+		if (Input::GetKey(KeyCode::Period)) scale.z += scaleSpeed;
+		if (Input::GetKey(KeyCode::Comma)) scale.z -= scaleSpeed;
 
-		if (Graphics::IsKeyPressed(GLFW_KEY_Q)) rot.y += rotSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_E)) rot.y -= rotSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_I)) rot.x += rotSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_K)) rot.x -= rotSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_J)) rot.z += rotSpeed;
-		if (Graphics::IsKeyPressed(GLFW_KEY_L)) rot.z -= rotSpeed;
+		if (Input::GetKey(KeyCode::Q)) rot.y += rotSpeed;
+		if (Input::GetKey(KeyCode::E)) rot.y -= rotSpeed;
+		if (Input::GetKey(KeyCode::I)) rot.x += rotSpeed;
+		if (Input::GetKey(KeyCode::K)) rot.x -= rotSpeed;
+		if (Input::GetKey(KeyCode::J)) rot.z += rotSpeed;
+		if (Input::GetKey(KeyCode::L)) rot.z -= rotSpeed;
 
 		object->transform->SetPosition(pos);
 		object->transform->SetLocalEulerAngles(rot);

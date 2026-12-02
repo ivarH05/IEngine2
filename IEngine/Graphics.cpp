@@ -197,9 +197,9 @@ namespace IEngine
 		return _window != nullptr && glfwWindowShouldClose(_window) == GLFW_FALSE;
 	}
 
-	bool Graphics::IsKeyPressed(int key)
+	GLFWwindow* Graphics::GetWindow()
 	{
-		return _window != nullptr && glfwGetKey(_window, key) == GLFW_PRESS;
+		return _window;
 	}
 
 	void Graphics::PollEvents()
