@@ -5,6 +5,7 @@
 #include "MeshRenderer.h"
 #include "Pointer.h"
 #include "MonoBehaviourManager.h"
+#include "Time.h"
 
 using namespace IEngine;
 
@@ -43,21 +44,24 @@ int main()
 
 	while (Graphics::IsWindowOpen())
 	{
+		Time::Tick();
 		Graphics::PollEvents();
 		Input::Tick();
-		Graphics::BeginFrame(0.1f, 0.1f, 0.15f, 1.0f, 0.0);
 
 		MonoBehaviourManager::UpdateComponents();
 		MonoBehaviourManager::LateUpdateComponents();
 		/// TODO: Implemend a FixedUpdate cycle
 		MonoBehaviourManager::FixedUpdateComponents();
-		MonoBehaviourManager::RenderComponents();
 
+		Graphics::BeginFrame(0.1f, 0.1f, 0.15f, 1.0f, 0.0);
+		MonoBehaviourManager::RenderComponents();
 		Graphics::EndFrame();
 
-		float moveSpeed = 0.01f;
-		float scaleSpeed = 0.01f;
-		float rotSpeed = 1.0f;
+		int framerate = (int)(1.0f / Time::GetDeltaTime());
+		std::cout << "Framerate: " << framerate << std::endl;
+		float moveSpeed = Time::GetDeltaTime();
+		float scaleSpeed = Time::GetDeltaTime();
+		float rotSpeed = Time::GetDeltaTime() * 100;
 
 		Vector3 pos = object->transform->GetPosition();
 		Vector3 scale = object->transform->GetLossyScale();
