@@ -7,12 +7,13 @@
 #include "MonoBehaviourManager.h"
 #include "Time.h"
 #include "Camera.h"
+#include "PointLight.h"
 
 using namespace IEngine;
 
 int main()
 {
-	if (!Graphics::Initialize(800, 600, "Triangle"))
+	if (!Graphics::Initialize(1280, 720, "IEngine"))
 		return -1;
 
 	Pointer<Mesh> mesh = Mesh::Cube();
@@ -35,8 +36,14 @@ int main()
 	object1->transform->SetLocalPosition(Vector3(0.0f, 0.5f, 0.0f));
 	object1->transform->SetLocalScale(Vector3(0.5f, 0.5f, 0.5f));
 
-	Pointer<GameObject> object2 = new GameObject();
-	object2->AddComponent<Camera>();
+	Pointer<GameObject> camera = new GameObject();
+	camera->AddComponent<Camera>();
+	camera->transform->SetPosition(Vector3(0, 0, 5));
+
+
+	Pointer<GameObject> light = new GameObject();
+	light->AddComponent<PointLight>();
+	light->transform->SetPosition(Vector3(1.0f, 1.0f, 1.0f));
 
 	Vector3 rot = Vector3::Zero();
 

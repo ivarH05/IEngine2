@@ -68,6 +68,12 @@
     <ClCompile Include="Camera.cpp">
       <Filter>Core\Rendering</Filter>
     </ClCompile>
+    <ClCompile Include="PointLight.cpp">
+      <Filter>Core\Rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="Color.cpp">
+      <Filter>Core\Rendering</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Vector3.h">
@@ -133,6 +139,12 @@
       <Filter>Core\Input</Filter>
     </ClInclude>
     <ClInclude Include="Camera.h">
+      <Filter>Core\Rendering</Filter>
+    </ClInclude>
+    <ClInclude Include="PointLight.h">
+      <Filter>Core\Rendering</Filter>
+    </ClInclude>
+    <ClInclude Include="Color.h">
       <Filter>Core\Rendering</Filter>
     </ClInclude>
   </ItemGroup>
