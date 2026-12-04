@@ -8,6 +8,7 @@
 #include "material.h"
 #include "Matrix4x4.h"
 #include "mesh.h"
+#include "Camera.h"
 
 namespace IEngine
 {
@@ -23,10 +24,14 @@ namespace IEngine
 		{
 			GLuint shaderProgram = 0;
 			GLint transformLocation = -1;
+			GLint viewLocation = -1;
+			GLint projectionLocation = -1;
 		};
 
 		GLFWwindow* _window = nullptr;
 		bool _glfwInitialized = false;
+		Matrix4x4 _viewMatrix = Matrix4x4::Identity();
+		Matrix4x4 _projectionMatrix = Matrix4x4::Identity();
 		std::unordered_map<Mesh*, MeshResources> _meshResources;
 		std::unordered_map<Material*, MaterialResources> _materialResources;
 
@@ -150,7 +155,11 @@ namespace IEngine
 				MaterialResources& resources = iterator->second;
 				resources.shaderProgram = CreateMaterialProgram(material);
 				if (resources.shaderProgram != 0)
-					resources.transformLocation = glGetUniformLocation(resources.shaderProgram, "transform");
+				{
+					resources.transformLocation = glGetUniformLocation(resources.shaderProgram, "transformMatrix");
+					resources.viewLocation = glGetUniformLocation(resources.shaderProgram, "viewMatrix");
+					resources.projectionLocation = glGetUniformLocation(resources.shaderProgram, "projectionMatrix");
+				}
 			}
 
 			return iterator->second;
@@ -168,9 +177,6 @@ namespace IEngine
 			return false;
 		}
 		_glfwInitialized = true;
-		glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-		glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
 		_window = glfwCreateWindow(width, height, title, nullptr, nullptr);
 		if (_window == nullptr)
@@ -209,6 +215,9 @@ namespace IEngine
 
 	void Graphics::BeginFrame(float red, float green, float blue, float alpha, double depth)
 	{
+		_viewMatrix = Camera::GetViewMatrix();
+		_projectionMatrix = Camera::GetProjectionMatrix();
+
 		glDepthMask(GL_TRUE);
 		glClearColor(red, green, blue, alpha);
 		glClearDepth(depth);
@@ -239,6 +248,8 @@ namespace IEngine
 
 		glUseProgram(materialData.shaderProgram);
 		glUniformMatrix4fv(materialData.transformLocation, 1, GL_TRUE, &transform.m00);
+		glUniformMatrix4fv(materialData.viewLocation, 1, GL_TRUE, &_viewMatrix.m00);
+		glUniformMatrix4fv(materialData.projectionLocation, 1, GL_TRUE, &_projectionMatrix.m00);
 
 		MeshResources& meshData = GetMeshResources(mesh);
 		glBindVertexArray(meshData.vertexArray);

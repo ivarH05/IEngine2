@@ -65,6 +65,9 @@
     <ClCompile Include="Time.cpp">
       <Filter>Core\Input</Filter>
     </ClCompile>
+    <ClCompile Include="Camera.cpp">
+      <Filter>Core\Rendering</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Vector3.h">
@@ -128,6 +131,9 @@
     </ClInclude>
     <ClInclude Include="Time.h">
       <Filter>Core\Input</Filter>
+    </ClInclude>
+    <ClInclude Include="Camera.h">
+      <Filter>Core\Rendering</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

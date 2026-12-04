@@ -1,4 +1,5 @@
 #include "Matrix4x4.h"
+#include <cmath>
 #include <stdexcept>
 #include <sstream>
 
@@ -107,6 +108,62 @@ namespace IEngine
 			m02, m12, m22, m32,
 			m03, m13, m23, m33
 		);;
+	}
+
+	// Full disclosure, this method has been written by Chat GPT because my implementation did not
+	// work properly. Now it does.
+	Matrix4x4 Matrix4x4::Inverse() const
+	{
+		double augmented[4][8] =
+		{
+			{ m00, m01, m02, m03, 1.0, 0.0, 0.0, 0.0 },
+			{ m10, m11, m12, m13, 0.0, 1.0, 0.0, 0.0 },
+			{ m20, m21, m22, m23, 0.0, 0.0, 1.0, 0.0 },
+			{ m30, m31, m32, m33, 0.0, 0.0, 0.0, 1.0 }
+		};
+
+		for (int column = 0; column < 4; ++column)
+		{
+			int pivotRow = column;
+			for (int row = column + 1; row < 4; ++row)
+				if (std::fabs(augmented[row][column]) > std::fabs(augmented[pivotRow][column]))
+					pivotRow = row;
+
+			if (augmented[pivotRow][column] == 0.0)
+				throw std::domain_error("Cannot invert a singular matrix.");
+
+			if (pivotRow != column)
+				for (int entry = 0; entry < 8; ++entry)
+				{
+					const double temp = augmented[column][entry];
+					augmented[column][entry] = augmented[pivotRow][entry];
+					augmented[pivotRow][entry] = temp;
+				}
+
+			const double pivot = augmented[column][column];
+			for (int entry = 0; entry < 8; ++entry)
+				augmented[column][entry] /= pivot;
+
+			for (int row = 0; row < 4; ++row)
+			{
+				if (row == column)
+					continue;
+
+				const double factor = augmented[row][column];
+				for (int entry = 0; entry < 8; ++entry)
+					augmented[row][entry] -= factor * augmented[column][entry];
+			}
+		}
+
+		return Matrix4x4(
+			static_cast<float>(augmented[0][4]), static_cast<float>(augmented[0][5]),
+			static_cast<float>(augmented[0][6]), static_cast<float>(augmented[0][7]),
+			static_cast<float>(augmented[1][4]), static_cast<float>(augmented[1][5]),
+			static_cast<float>(augmented[1][6]), static_cast<float>(augmented[1][7]),
+			static_cast<float>(augmented[2][4]), static_cast<float>(augmented[2][5]),
+			static_cast<float>(augmented[2][6]), static_cast<float>(augmented[2][7]),
+			static_cast<float>(augmented[3][4]), static_cast<float>(augmented[3][5]),
+			static_cast<float>(augmented[3][6]), static_cast<float>(augmented[3][7]));
 	}
 
 	Matrix4x4 Matrix4x4::Identity()

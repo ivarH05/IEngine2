@@ -6,6 +6,7 @@
 #include "Pointer.h"
 #include "MonoBehaviourManager.h"
 #include "Time.h"
+#include "Camera.h"
 
 using namespace IEngine;
 
@@ -35,10 +36,7 @@ int main()
 	object1->transform->SetLocalScale(Vector3(0.5f, 0.5f, 0.5f));
 
 	Pointer<GameObject> object2 = new GameObject();
-	object2->AddComponent<MeshRenderer>();
-	object2->GetComponent<MeshRenderer>()->SetMaterial(material.Get());
-	object2->GetComponent<MeshRenderer>()->SetMesh(mesh.Get());
-	object2->transform->name = "Object 2";
+	object2->AddComponent<Camera>();
 
 	Vector3 rot = Vector3::Zero();
 
@@ -57,8 +55,6 @@ int main()
 		MonoBehaviourManager::RenderComponents();
 		Graphics::EndFrame();
 
-		int framerate = (int)(1.0f / Time::GetDeltaTime());
-		std::cout << "Framerate: " << framerate << std::endl;
 		float moveSpeed = Time::GetDeltaTime();
 		float scaleSpeed = Time::GetDeltaTime();
 		float rotSpeed = Time::GetDeltaTime() * 100;
