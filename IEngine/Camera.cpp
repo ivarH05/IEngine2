@@ -77,4 +77,12 @@ namespace IEngine
 				(2.0f * farPlane * nearPlane) / (nearPlane - farPlane),
 			0.0f, 0.0f, -1.0f, 0.0f);
 	}
+
+	Vector3 Camera::GetPosition()
+	{
+		if (_instance == nullptr)
+			return Vector3::Zero();
+
+		return _instance->transform->GetPosition();
+	}
 }

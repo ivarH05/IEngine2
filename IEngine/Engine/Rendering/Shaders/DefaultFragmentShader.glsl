@@ -1,10 +1,5 @@
 #version 330 core
-
-in vec3 worldPosition;
-in vec3 worldNormal;
-
 const int MAX_POINT_LIGHTS = 16;
-uniform int pointLightCount;
 
 struct LightSourceData
 {
@@ -13,28 +8,89 @@ struct LightSourceData
 	float brightness;
 };
 
-uniform LightSourceData pointLights[MAX_POINT_LIGHTS];
+struct MeshData
+{
+	vec3 localPosition;
+	vec3 worldPosition;
+	vec3 viewPosition;
+	vec3 localNormal;
+	vec3 worldNormal;
+	vec3 viewNormal;
+};
+
+struct MaterialData
+{
+	vec3 albedo;
+	float metallic;
+	float smoothness;
+};
+
+struct WorldData
+{
+	vec3 ambientLight;
+	vec3 cameraPosition;
+	LightSourceData pointLights[MAX_POINT_LIGHTS];
+	int pointLightCount;
+};
+
+
+in MeshData meshData;
+uniform MaterialData materialData;
+uniform WorldData worldData;
 
 out vec4 FragColor;
 
+vec3 GetLighting(LightSourceData light)
+{
+	vec3 normal = normalize(meshData.worldNormal);
+	vec3 viewDirection = normalize(worldData.cameraPosition - meshData.worldPosition);
+
+	vec3 toLight = light.position - meshData.worldPosition;
+	float lightDistanceSquared = dot(toLight, toLight);
+	float lightDistance = sqrt(lightDistanceSquared);
+	vec3 lightDirection = toLight / max(lightDistance, 0.0001);
+	float diffuse = max(dot(normal, lightDirection), 0.0);
+
+	float fresnel = 0.04 + 0.96 * pow(1.0 - max(dot(normal, viewDirection), 0.0), 5.0);
+	float metallic = clamp(materialData.metallic, 0.0, 1.0);
+	float smoothness = clamp(materialData.smoothness, 0.0, 1.0);
+	float specularPower = mix(8.0, 512.0, smoothness);
+
+	vec3 halfVector = lightDirection + viewDirection;
+	float halfMagnitudeSquared = dot(halfVector, halfVector);
+	vec3 halfDirection = halfMagnitudeSquared > 0.000001
+		? halfVector * inversesqrt(halfMagnitudeSquared)
+		: normal;
+
+	float specular = diffuse > 0.0
+		? pow(max(dot(normal, halfDirection), 0.0), specularPower)
+		: 0.0;
+
+	float intensity = max(light.brightness, 0.0) / 100.0;
+	float attenuation = intensity / (1.0 + 0.1 * lightDistance + 0.05 * lightDistanceSquared);
+	float diffuseContribution = diffuse * (1.0 - metallic);
+	float specularStrength = fresnel + (1.0 - fresnel) * metallic;
+
+	return light.color * (diffuseContribution * materialData.albedo + specular * specularStrength) * attenuation;
+}
+
+vec3 CalculateLightProperties()
+{
+	vec3 lighting = worldData.ambientLight * materialData.albedo;
+	int lightCount = clamp(worldData.pointLightCount, 0, MAX_POINT_LIGHTS);
+	for (int i = 0; i < lightCount; ++i)
+		lighting += GetLighting(worldData.pointLights[i]);
+
+	return lighting;
+}
+
 void main()
 {
-	vec3 normal = normalize(worldNormal);
+	vec3 colorLinear = CalculateLightProperties();
 
-	vec3 lighting = vec3(0.08f, 0.08f, 0.12f); // ambient light
-	for (int i = 0; i < pointLightCount; ++i)
-	{
-		vec3 toLight = pointLights[i].position - worldPosition;
-
-		float squareMagnitude = dot(toLight, toLight); // Somehow the OpenGL variant of SquareMagnitude
-		float magnitude = sqrt(squareMagnitude);
-		vec3 lightDirection = toLight / magnitude;
-		float diffuse = max(dot(normal, lightDirection), 0.0);
-		float intensity = max(pointLights[i].brightness, 0.0) / 100.0;
-
-		float attenuation = intensity / (1.0 + 0.1 * magnitude + 0.05 * squareMagnitude);
-		lighting += pointLights[i].color * diffuse * attenuation;
-	}
-
-	FragColor = vec4(clamp(lighting, 0.0, 1.0), 1.0);
+	// apply gamma correction (assume ambientColor, diffuseColor and specColor
+	// have been linearized, i.e. have no gamma correction in them)
+	vec3 colorGammaCorrected = pow(colorLinear, vec3(1.0 / 2.2));
+	// use the gamma corrected color in the fragment
+	FragColor = vec4(colorGammaCorrected, 1.0);
 }

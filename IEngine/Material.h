@@ -1,6 +1,11 @@
 #pragma once
 #include "Object.h"
+#include "Vector2.h"
+#include "Vector3.h"
+#include "Vector4.h"
 #include <string>
+#include <unordered_map>
+#include <variant>
 
 namespace IEngine
 {
@@ -21,8 +26,11 @@ namespace IEngine
     class Material : public Object
     {
     private:
+        using UniformValue = std::variant<int, float, Vector2, Vector3, Vector4>;
+
         std::string _vertexScript = "Engine/Rendering/Shaders/DefaultVertexShader.glsl";
         std::string _fragmentScript = "Engine/Rendering/Shaders/DefaultFragmentShader.glsl";
+        std::unordered_map<std::string, UniformValue> _uniforms;
         bool _depthTestEnabled = true;
         DepthFunction _depthFunction = DepthFunction::Less;
         bool _depthWriteEnabled = true;
@@ -33,6 +41,11 @@ namespace IEngine
         void SetShaderFiles(std::string vertexPath, std::string fragmentPath);
         const std::string& GetVertexShaderPath() const { return _vertexScript; }
         const std::string& GetFragmentShaderPath() const { return _fragmentScript; }
+        void SetUniform(const std::string& name, int value);
+        void SetUniform(const std::string& name, float value);
+        void SetUniform(const std::string& name, const Vector2& value);
+        void SetUniform(const std::string& name, const Vector3& value);
+        void SetUniform(const std::string& name, const Vector4& value);
         void SetDepthTestEnabled(bool enabled);
         void SetDepthFunction(DepthFunction function);
         void SetDepthWriteEnabled(bool enabled);

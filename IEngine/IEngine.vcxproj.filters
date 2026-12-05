@@ -80,6 +80,9 @@
     <ClCompile Include="LightSourceData.cpp">
       <Filter>Core\Rendering\Data</Filter>
     </ClCompile>
+    <ClCompile Include="RendererResourceManager.cpp">
+      <Filter>Core\Rendering</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Vector3.h">
@@ -158,6 +161,9 @@
     </ClInclude>
     <ClInclude Include="LightSourceData.h">
       <Filter>Core\Rendering\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="RendererResourceManager.h">
+      <Filter>Core\Rendering</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
