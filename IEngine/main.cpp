@@ -43,7 +43,15 @@ int main()
 
 	Pointer<GameObject> light = new GameObject();
 	light->AddComponent<PointLight>();
-	light->transform->SetPosition(Vector3(1.0f, 1.0f, 1.0f));
+	light->GetComponent<PointLight>()->SetColor(Color(0.8f, 0.75f, 0.35f));
+	light->transform->SetPosition(Vector3(2.0f, 0, 1));
+
+
+	Pointer<GameObject> light2 = new GameObject();
+	light2->AddComponent<PointLight>();
+	light2->GetComponent<PointLight>()->SetBrightness(150.0f);
+	light2->GetComponent<PointLight>()->SetColor(Color(0.35f, 0.45f, 1.0f));
+	light2->transform->SetPosition(Vector3(-3.0f, 0, 1));
 
 	Vector3 rot = Vector3::Zero();
 
@@ -58,7 +66,7 @@ int main()
 		/// TODO: Implemend a FixedUpdate cycle
 		MonoBehaviourManager::FixedUpdateComponents();
 
-		Graphics::BeginFrame(0.1f, 0.1f, 0.15f, 1.0f, 0.0);
+		Graphics::BeginFrame(0.1f, 0.1f, 0.15f, 1.0f, 1.0);
 		MonoBehaviourManager::RenderComponents();
 		Graphics::EndFrame();
 

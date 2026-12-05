@@ -24,7 +24,7 @@ namespace IEngine
         std::string _vertexScript = "Engine/Rendering/Shaders/DefaultVertexShader.glsl";
         std::string _fragmentScript = "Engine/Rendering/Shaders/DefaultFragmentShader.glsl";
         bool _depthTestEnabled = true;
-        DepthFunction _depthFunction = DepthFunction::Greater;
+        DepthFunction _depthFunction = DepthFunction::Less;
         bool _depthWriteEnabled = true;
 
         friend class Graphics;

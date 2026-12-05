@@ -1,6 +1,8 @@
 #include "Graphics.h"
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <algorithm>
+#include <array>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -9,11 +11,14 @@
 #include "Matrix4x4.h"
 #include "mesh.h"
 #include "Camera.h"
+#include "Lighting.h"
 
 namespace IEngine
 {
 	namespace
 	{
+		constexpr GLsizei MaxPointLights = 16;
+
 		struct MeshResources
 		{
 			GLuint vertexArray = 0;
@@ -26,6 +31,10 @@ namespace IEngine
 			GLint transformLocation = -1;
 			GLint viewLocation = -1;
 			GLint projectionLocation = -1;
+			GLint pointLightCountLocation = -1;
+			std::array<GLint, MaxPointLights> pointLightPositionLocations{};
+			std::array<GLint, MaxPointLights> pointLightColorLocations{};
+			std::array<GLint, MaxPointLights> pointLightBrightnessLocations{};
 		};
 
 		GLFWwindow* _window = nullptr;
@@ -123,7 +132,7 @@ namespace IEngine
 			case DepthFunction::NotEqual: return GL_NOTEQUAL;
 			case DepthFunction::GreaterOrEqual: return GL_GEQUAL;
 			case DepthFunction::Always: return GL_ALWAYS;
-			default: return GL_GREATER;
+			default: return GL_LESS;
 			}
 		}
 
@@ -138,9 +147,24 @@ namespace IEngine
 				glBindVertexArray(resources.vertexArray);
 				glBindBuffer(GL_ARRAY_BUFFER, resources.vertexBuffer);
 				const std::vector<float>& vertices = mesh->GetVertices();
-				glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float), vertices.data(), GL_STATIC_DRAW);
-				glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), nullptr);
+				const std::vector<Vector3>& normals = mesh->GetNormals();
+				std::vector<float> vertexData;
+				vertexData.reserve(vertices.size() * 2);
+				for (std::size_t i = 0; i + 8 < vertices.size(); i += 9)
+				{
+					for (std::size_t vertex = i; vertex < i + 9; vertex += 3)
+					{
+						std::size_t normalIndex = vertex / 3;
+						Vector3 normal = normalIndex < normals.size() ? normals[normalIndex] : Vector3::Zero();
+						vertexData.insert(vertexData.end(), { vertices[vertex], vertices[vertex + 1], vertices[vertex + 2], normal.x, normal.y, normal.z });
+					}
+				}
+
+				glBufferData(GL_ARRAY_BUFFER, vertexData.size() * sizeof(float), vertexData.data(), GL_STATIC_DRAW);
+				glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), nullptr);
 				glEnableVertexAttribArray(0);
+				glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), reinterpret_cast<void*>(3 * sizeof(float)));
+				glEnableVertexAttribArray(1);
 				glBindVertexArray(0);
 			}
 
@@ -159,6 +183,14 @@ namespace IEngine
 					resources.transformLocation = glGetUniformLocation(resources.shaderProgram, "transformMatrix");
 					resources.viewLocation = glGetUniformLocation(resources.shaderProgram, "viewMatrix");
 					resources.projectionLocation = glGetUniformLocation(resources.shaderProgram, "projectionMatrix");
+					resources.pointLightCountLocation = glGetUniformLocation(resources.shaderProgram, "pointLightCount");
+					for (GLsizei i = 0; i < MaxPointLights; ++i)
+					{
+						std::string prefix = "pointLights[" + std::to_string(i) + "].";
+						resources.pointLightPositionLocations[i] = glGetUniformLocation(resources.shaderProgram, (prefix + "position").c_str());
+						resources.pointLightColorLocations[i] = glGetUniformLocation(resources.shaderProgram, (prefix + "color").c_str());
+						resources.pointLightBrightnessLocations[i] = glGetUniformLocation(resources.shaderProgram, (prefix + "brightness").c_str());
+					}
 				}
 			}
 
@@ -251,9 +283,21 @@ namespace IEngine
 		glUniformMatrix4fv(materialData.viewLocation, 1, GL_TRUE, &_viewMatrix.m00);
 		glUniformMatrix4fv(materialData.projectionLocation, 1, GL_TRUE, &_projectionMatrix.m00);
 
+		std::vector<LightSourceData> lights = Lighting::GetAllLights();
+		GLsizei lightCount = static_cast<GLsizei>(std::min(lights.size(), static_cast<std::size_t>(MaxPointLights)));
+		for (GLsizei i = 0; i < lightCount; ++i)
+		{
+			const LightSourceData& light = lights[static_cast<std::size_t>(i)];
+			glUniform3f(materialData.pointLightPositionLocations[i], light.position.x, light.position.y, light.position.z);
+			glUniform3f(materialData.pointLightColorLocations[i], light.color.r, light.color.g, light.color.b);
+			glUniform1f(materialData.pointLightBrightnessLocations[i], light.brightness);
+		}
+
+		glUniform1i(materialData.pointLightCountLocation, lightCount);
+
 		MeshResources& meshData = GetMeshResources(mesh);
 		glBindVertexArray(meshData.vertexArray);
-		glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>(mesh->GetVertices().size() / 3));
+		glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>((mesh->GetVertices().size() / 9) * 3));
 	}
 
 	void Graphics::ReleaseMesh(const Pointer<Mesh> mesh)

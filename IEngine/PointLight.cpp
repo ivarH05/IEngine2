@@ -1,7 +1,18 @@
 #include "PointLight.h"
+#include "Lighting.h"
 
 namespace IEngine
 {
+	PointLight::PointLight()
+	{
+		Lighting::RegisterLight(this);
+	}
+
+	PointLight::~PointLight()
+	{
+		Lighting::UnregisterLight(this);
+	}
+
 	float PointLight::GetBrightness() const
 	{
 		return _brightness;
