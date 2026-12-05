@@ -7,27 +7,37 @@
 #include "MonoBehaviourManager.h"
 #include "Time.h"
 #include "Camera.h"
+#include "PointLight.h"
 
 using namespace IEngine;
 
 int main()
 {
-	if (!Graphics::Initialize(800, 600, "Triangle"))
+	if (!Graphics::Initialize(1280, 720, "IEngine"))
 		return -1;
+	Graphics::SetAmbientLight(Color(0.0f, 0.0f, 0.0f));
 
 	Pointer<Mesh> mesh = Mesh::Cube();
-	Pointer<Material> material = new Material();
+	Pointer<Material> material1 = new Material();
+	material1->SetUniform("materialData.albedo", Vector3(0.9f, 0.9f, 0.9f));
+	material1->SetUniform("materialData.smoothness", 0.5f);
+	material1->SetUniform("materialData.metallic", 0.0f);
+
+	Pointer<Material> material2 = new Material();
+	material2->SetUniform("materialData.albedo", Vector3(0.2f, 0.2f, 0.9f));
+	material2->SetUniform("materialData.smoothness", 0.5f);
+	material2->SetUniform("materialData.metallic", 1.0f);
 
 	Pointer<GameObject> object = new GameObject();
 	object->AddComponent<MeshRenderer>();
 	object->transform->name = "Object 0";
 
-	object->GetComponent<MeshRenderer>()->SetMaterial(material.Get());
+	object->GetComponent<MeshRenderer>()->SetMaterial(material1.Get());
 	object->GetComponent<MeshRenderer>()->SetMesh(mesh);
 
 	Pointer<GameObject> object1 = new GameObject();
 	object1->AddComponent<MeshRenderer>();
-	object1->GetComponent<MeshRenderer>()->SetMaterial(material.Get());
+	object1->GetComponent<MeshRenderer>()->SetMaterial(material2.Get());
 	object1->GetComponent<MeshRenderer>()->SetMesh(mesh);
 	object1->transform->name = "Object 1";
 	object1->transform->SetParent(object->transform);
@@ -35,8 +45,22 @@ int main()
 	object1->transform->SetLocalPosition(Vector3(0.0f, 0.5f, 0.0f));
 	object1->transform->SetLocalScale(Vector3(0.5f, 0.5f, 0.5f));
 
-	Pointer<GameObject> object2 = new GameObject();
-	object2->AddComponent<Camera>();
+	Pointer<GameObject> camera = new GameObject();
+	camera->AddComponent<Camera>();
+	camera->transform->SetPosition(Vector3(0, 0, 5));
+
+
+	Pointer<GameObject> light = new GameObject();
+	light->AddComponent<PointLight>();
+	light->GetComponent<PointLight>()->SetColor(Color(0.8f, 0.75f, 0.35f));
+	light->transform->SetPosition(Vector3(2.0f, 0, 1));
+
+
+	Pointer<GameObject> light2 = new GameObject();
+	light2->AddComponent<PointLight>();
+	light2->GetComponent<PointLight>()->SetBrightness(150.0f);
+	light2->GetComponent<PointLight>()->SetColor(Color(0.35f, 0.45f, 1.0f));
+	light2->transform->SetPosition(Vector3(-3.0f, 0, 1));
 
 	Vector3 rot = Vector3::Zero();
 
@@ -51,7 +75,7 @@ int main()
 		/// TODO: Implemend a FixedUpdate cycle
 		MonoBehaviourManager::FixedUpdateComponents();
 
-		Graphics::BeginFrame(0.1f, 0.1f, 0.15f, 1.0f, 0.0);
+		Graphics::BeginFrame();
 		MonoBehaviourManager::RenderComponents();
 		Graphics::EndFrame();
 

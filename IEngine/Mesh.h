@@ -1,5 +1,6 @@
 #pragma once
 #include "Object.h"
+#include "Vector3.h"
 #include <vector>
 
 namespace IEngine
@@ -10,12 +11,15 @@ namespace IEngine
     {
     private:
         std::vector<float> _vertices;
+        std::vector<Vector3> _normals;
 
         friend class Graphics;
 
     public:
         const std::vector<float>& GetVertices() const { return _vertices; }
-        void SetVertices(const std::vector<float>& vertices) { _vertices = vertices; }
+        const std::vector<Vector3>& GetNormals() const { return _normals; }
+        void SetVertices(const std::vector<float>& vertices);
+        void RecalculateNormals();
         virtual void OnDestroy() override;
 
         static Pointer<Mesh> Quad();

@@ -14,6 +14,31 @@ namespace IEngine
 		_fragmentScript = std::move(fragmentPath);
 	}
 
+	void Material::SetUniform(const std::string& name, int value)
+	{
+		_uniforms.insert_or_assign(name, value);
+	}
+
+	void Material::SetUniform(const std::string& name, float value)
+	{
+		_uniforms.insert_or_assign(name, value);
+	}
+
+	void Material::SetUniform(const std::string& name, const Vector2& value)
+	{
+		_uniforms.insert_or_assign(name, value);
+	}
+
+	void Material::SetUniform(const std::string& name, const Vector3& value)
+	{
+		_uniforms.insert_or_assign(name, value);
+	}
+
+	void Material::SetUniform(const std::string& name, const Vector4& value)
+	{
+		_uniforms.insert_or_assign(name, value);
+	}
+
 	void Material::SetDepthTestEnabled(bool enabled)
 	{
 		_depthTestEnabled = enabled;
