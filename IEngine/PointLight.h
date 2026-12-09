@@ -16,7 +16,7 @@ namespace IEngine
 		void SetColor(const Color& value);
 
 	private:
-		float _brightness = 100.0f;
+		float _brightness = 1.0f;
 		Color _color = Color::White();
 	};
 }

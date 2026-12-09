@@ -66,8 +66,8 @@ vec3 GetLighting(LightSourceData light)
 		? pow(max(dot(normal, halfDirection), 0.0), specularPower)
 		: 0.0;
 
-	float intensity = max(light.brightness, 0.0) / 100.0;
-	float attenuation = intensity / (1.0 + 0.1 * lightDistance + 0.05 * lightDistanceSquared);
+	float attenuation = light.brightness / (1.0 + lightDistanceSquared);
+
 	float diffuseContribution = diffuse * (1.0 - metallic);
 	float specularStrength = fresnel + (1.0 - fresnel) * metallic;
 

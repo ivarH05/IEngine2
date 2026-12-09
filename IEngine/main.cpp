@@ -20,12 +20,12 @@ int main()
 	Pointer<Mesh> mesh = Mesh::Cube();
 	Pointer<Material> material1 = new Material();
 	material1->SetUniform("materialData.albedo", Vector3(0.9f, 0.9f, 0.9f));
-	material1->SetUniform("materialData.smoothness", 0.5f);
+	material1->SetUniform("materialData.smoothness", 1.0f);
 	material1->SetUniform("materialData.metallic", 0.0f);
 
 	Pointer<Material> material2 = new Material();
-	material2->SetUniform("materialData.albedo", Vector3(0.2f, 0.2f, 0.9f));
-	material2->SetUniform("materialData.smoothness", 0.5f);
+	material2->SetUniform("materialData.albedo", Vector3(0.9f, 0.9f, 0.9f));
+	material2->SetUniform("materialData.smoothness", 0.1f);
 	material2->SetUniform("materialData.metallic", 1.0f);
 
 	Pointer<GameObject> object = new GameObject();
@@ -52,13 +52,14 @@ int main()
 
 	Pointer<GameObject> light = new GameObject();
 	light->AddComponent<PointLight>();
+	light->GetComponent<PointLight>()->SetBrightness(2.5f);
 	light->GetComponent<PointLight>()->SetColor(Color(0.8f, 0.75f, 0.35f));
 	light->transform->SetPosition(Vector3(2.0f, 0, 1));
 
 
 	Pointer<GameObject> light2 = new GameObject();
 	light2->AddComponent<PointLight>();
-	light2->GetComponent<PointLight>()->SetBrightness(150.0f);
+	light2->GetComponent<PointLight>()->SetBrightness(4.0f);
 	light2->GetComponent<PointLight>()->SetColor(Color(0.35f, 0.45f, 1.0f));
 	light2->transform->SetPosition(Vector3(-3.0f, 0, 1));
 
