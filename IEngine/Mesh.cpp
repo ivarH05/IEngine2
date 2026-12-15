@@ -7,6 +7,13 @@ namespace IEngine
 	{
 		_vertices = vertices;
 		_normals.clear();
+		_uvs.clear();
+		Graphics::ReleaseMesh(this);
+	}
+
+	void Mesh::SetUVs(const std::vector<Vector2>& uvs)
+	{
+		_uvs = uvs;
 		Graphics::ReleaseMesh(this);
 	}
 
@@ -46,6 +53,11 @@ namespace IEngine
 				0.5f, 0.5f, 0.0f,
 				-0.5f, 0.5f, 0.0f
 		});
+		result->SetUVs(std::vector<Vector2>
+		{
+			{ 0.0f, 0.0f }, { 1.0f, 0.0f }, { 1.0f, 1.0f },
+			{ 0.0f, 0.0f }, { 1.0f, 1.0f }, { 0.0f, 1.0f }
+		});
 		result->RecalculateNormals();
 		return result;
 	}
@@ -65,11 +77,11 @@ namespace IEngine
 
 			// Front
 				/*1*/ -0.5f, -0.5f, -0.5f, /*2*/ -0.5f, 0.5f, -0.5f, /*3*/ 0.5f, -0.5f, -0.5f,
-				/*1*/ 0.5f, -0.5f, -0.5f, /*2*/ -0.5f, 0.5f, -0.5f, /*3*/ 0.5f, 0.5f, -0.5f,
+				/*1*/ -0.5f, 0.5f, -0.5f, /*2*/ 0.5f, 0.5f, -0.5f, /*3*/ 0.5f, -0.5f, -0.5f,
 
 			// Back
 				/*1*/ -0.5f, -0.5f, 0.5f, /*2*/ 0.5f, -0.5f, 0.5f, /*3*/ -0.5f, 0.5f, 0.5f,
-				/*1*/ -0.5f, 0.5f, 0.5f, /*2*/ 0.5f, -0.5f, 0.5f, /*3*/ 0.5f, 0.5f, 0.5f,
+				/*1*/ 0.5f, -0.5f, 0.5f, /*2*/ 0.5f, 0.5f, 0.5f, /*3*/ -0.5f, 0.5f, 0.5f,
 
 			// Left
 				/*1*/ -0.5f, -0.5f, -0.5f, /*2*/ -0.5f, -0.5f, 0.5f, /*3*/ -0.5f, 0.5f, -0.5f,
@@ -79,6 +91,28 @@ namespace IEngine
 				/*1*/ 0.5f, -0.5f, -0.5f, /*2*/ 0.5f, 0.5f, -0.5f, /*3*/ 0.5f, -0.5f, 0.5f,
 				/*1*/ 0.5f, 0.5f, -0.5f, /*2*/ 0.5f, 0.5f, 0.5f, /*3*/ 0.5f, -0.5f, 0.5f,
 		});
+
+		const std::vector<Vector2> uvs
+		{
+			{ 0.0f, 0.0f },{ 0.0f, 1.0f },{ 1.0f, 0.0f },
+			{ 0.0f, 1.0f },{ 1.0f, 1.0f },{ 1.0f, 0.0f },
+
+			{ 0.0f, 0.0f },{ 0.0f, 1.0f },{ 1.0f, 0.0f },
+			{ 0.0f, 1.0f },{ 1.0f, 1.0f },{ 1.0f, 0.0f },
+
+			{ 0.0f, 0.0f },{ 0.0f, 1.0f },{ 1.0f, 0.0f },
+			{ 0.0f, 1.0f },{ 1.0f, 1.0f },{ 1.0f, 0.0f },
+
+			{ 0.0f, 0.0f },{ 0.0f, 1.0f },{ 1.0f, 0.0f },
+			{ 0.0f, 1.0f },{ 1.0f, 1.0f },{ 1.0f, 0.0f },
+
+			{ 0.0f, 0.0f },{ 0.0f, 1.0f },{ 1.0f, 0.0f },
+			{ 0.0f, 1.0f },{ 1.0f, 1.0f },{ 1.0f, 0.0f },
+
+			{ 0.0f, 0.0f },{ 0.0f, 1.0f },{ 1.0f, 0.0f },
+			{ 0.0f, 1.0f },{ 1.0f, 1.0f },{ 1.0f, 0.0f },
+		};
+		result->SetUVs(uvs);
 		result->RecalculateNormals();
 		return result;
 	}

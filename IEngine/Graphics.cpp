@@ -135,13 +135,16 @@ namespace IEngine
 		glUniform3f(materialData.worldCameraPositionLocation, cameraPosition.x, cameraPosition.y, cameraPosition.z);
 		glUniform3f(materialData.worldAmbientLightLocation, _ambientLight.r, _ambientLight.g, _ambientLight.b);
 
+		GLint maxTextureUnits = 0;
+		glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxTextureUnits);
+		GLint nextTextureUnit = 0;
 		for (const auto& [name, value] : material->_uniforms)
 		{
 			GLint location = glGetUniformLocation(materialData.shaderProgram, name.c_str());
 			if (location < 0)
 				continue;
 
-			std::visit([location](const auto& uniformValue)
+			std::visit([location, maxTextureUnits, &nextTextureUnit](const auto& uniformValue)
 			{
 				using T = std::decay_t<decltype(uniformValue)>;
 				if constexpr (std::is_same_v<T, int>)
@@ -154,6 +157,16 @@ namespace IEngine
 					glUniform3f(location, uniformValue.x, uniformValue.y, uniformValue.z);
 				else if constexpr (std::is_same_v<T, Vector4>)
 					glUniform4f(location, uniformValue.x, uniformValue.y, uniformValue.z, uniformValue.w);
+				else if constexpr (std::is_same_v<T, Pointer<Texture2D>>)
+				{
+					if (nextTextureUnit >= maxTextureUnits)
+						return;
+
+					const GLuint texture = _rendererResources.GetTexture(uniformValue);
+					glActiveTexture(GL_TEXTURE0 + nextTextureUnit);
+					glBindTexture(GL_TEXTURE_2D, texture);
+					glUniform1i(location, nextTextureUnit++);
+				}
 			}, value);
 		}
 
@@ -181,6 +194,11 @@ namespace IEngine
 	void Graphics::ReleaseMesh(const Pointer<Mesh> mesh)
 	{
 		_rendererResources.ReleaseMesh(mesh);
+	}
+
+	void Graphics::ReleaseTexture(Texture2D* texture)
+	{
+		_rendererResources.ReleaseTexture(texture);
 	}
 
 	void Graphics::ReleaseMaterial(const Pointer<Material> material)

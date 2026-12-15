@@ -9,6 +9,7 @@ namespace IEngine
 {
 	class Material;
 	class Mesh;
+	class Texture2D;
 
 	class RendererResourceManager
 	{
@@ -19,6 +20,11 @@ namespace IEngine
 		{
 			GLuint vertexArray = 0;
 			GLuint vertexBuffer = 0;
+		};
+
+		struct TextureResources
+		{
+			GLuint texture = 0;
 		};
 
 		struct MaterialResources
@@ -42,13 +48,19 @@ namespace IEngine
 		};
 
 		MeshResources& GetMeshResources(const Pointer<Mesh>& mesh);
+		GLuint GetTexture(const Pointer<Texture2D>& texture);
 		MaterialResources& GetMaterialResources(const Pointer<Material>& material);
 		void ReleaseMesh(const Pointer<Mesh>& mesh);
+		void ReleaseTexture(Texture2D* texture);
 		void ReleaseMaterial(const Pointer<Material>& material);
 		void Shutdown();
 
 	private:
+		GLuint GetWhiteTexture();
+
 		std::unordered_map<std::size_t, MeshResources> _meshResources;
+		std::unordered_map<std::size_t, TextureResources> _textureResources;
 		std::unordered_map<std::size_t, MaterialResources> _materialResources;
+		GLuint _whiteTexture = 0;
 	};
 }

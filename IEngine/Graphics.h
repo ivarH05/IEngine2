@@ -10,6 +10,7 @@ namespace IEngine
 	class Material;
 	struct Matrix4x4;
 	class Mesh;
+	class Texture2D;
 
 	class Graphics
 	{
@@ -27,10 +28,12 @@ namespace IEngine
 		friend class Input;
 		friend class Material;
 		friend class Mesh;
+		friend class Texture2D;
 
 		static GLFWwindow* GetWindow();
 		static void ReleaseMaterial(const Pointer<Material> material);
 		static void ReleaseMesh(const Pointer<Mesh> mesh);
+		static void ReleaseTexture(Texture2D* texture);
 	};
 }
 

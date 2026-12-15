@@ -8,6 +8,7 @@
 #include "Time.h"
 #include "Camera.h"
 #include "PointLight.h"
+#include "Texture2D.h"
 
 using namespace IEngine;
 
@@ -19,6 +20,8 @@ int main()
 
 	Pointer<Mesh> mesh = Mesh::Cube();
 	Pointer<Material> material1 = new Material();
+	Pointer<Texture2D> checkerTexture = new Texture2D("Engine/Rendering/Textures/Checker.png");
+	material1->SetUniform("materialData.baseColor", checkerTexture);
 	material1->SetUniform("materialData.albedo", Vector3(0.9f, 0.9f, 0.9f));
 	material1->SetUniform("materialData.smoothness", 1.0f);
 	material1->SetUniform("materialData.metallic", 0.0f);

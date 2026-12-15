@@ -16,10 +16,12 @@ struct MeshData
 	vec3 localNormal;
 	vec3 worldNormal;
 	vec3 viewNormal;
+	vec2 uv;
 };
 
 struct MaterialData
 {
+	sampler2D baseColor;
 	vec3 albedo;
 	float metallic;
 	float smoothness;
@@ -40,8 +42,17 @@ uniform WorldData worldData;
 
 out vec4 FragColor;
 
+
+vec3 GetAlbedo()
+{
+	vec3 baseColor = texture(materialData.baseColor, meshData.uv).rgb;
+	return materialData.albedo * baseColor;
+}
+
 vec3 GetLighting(LightSourceData light)
 {
+	vec3 albedo = GetAlbedo();
+
 	vec3 normal = normalize(meshData.worldNormal);
 	vec3 viewDirection = normalize(worldData.cameraPosition - meshData.worldPosition);
 
@@ -71,12 +82,14 @@ vec3 GetLighting(LightSourceData light)
 	float diffuseContribution = diffuse * (1.0 - metallic);
 	float specularStrength = fresnel + (1.0 - fresnel) * metallic;
 
-	return light.color * (diffuseContribution * materialData.albedo + specular * specularStrength) * attenuation;
+	return light.color * (diffuseContribution * albedo + specular * specularStrength) * attenuation;
 }
 
 vec3 CalculateLightProperties()
 {
-	vec3 lighting = worldData.ambientLight * materialData.albedo;
+	vec3 albedo = GetAlbedo();
+	vec3 lighting = worldData.ambientLight * albedo;
+
 	int lightCount = clamp(worldData.pointLightCount, 0, MAX_POINT_LIGHTS);
 	for (int i = 0; i < lightCount; ++i)
 		lighting += GetLighting(worldData.pointLights[i]);
