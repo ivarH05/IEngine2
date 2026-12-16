@@ -176,7 +176,6 @@ namespace IEngine
 		resources.modelLocation = glGetUniformLocation(resources.shaderProgram, "modelMatrix");
 		resources.viewLocation = glGetUniformLocation(resources.shaderProgram, "viewMatrix");
 		resources.projectionLocation = glGetUniformLocation(resources.shaderProgram, "projectionMatrix");
-		resources.cameraPositionLocation = glGetUniformLocation(resources.shaderProgram, "cameraPosition");
 		resources.worldCameraPositionLocation = glGetUniformLocation(resources.shaderProgram, "worldData.cameraPosition");
 		resources.worldAmbientLightLocation = glGetUniformLocation(resources.shaderProgram, "worldData.ambientLight");
 		resources.pointLightCountLocation = glGetUniformLocation(resources.shaderProgram, "pointLightCount");

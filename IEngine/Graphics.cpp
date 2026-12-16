@@ -22,6 +22,16 @@ namespace IEngine
 		Color _ambientLight = Color::Black();
 		RendererResourceManager _rendererResources;
 
+		void PushMatrix(GLint location, const Matrix4x4& matrix)
+		{
+			glUniformMatrix4fv(location, 1, GL_TRUE, &matrix.m00);
+		}
+
+		void PushVector(GLint location, const Vector3& vector)
+		{
+			glUniform3f(location, vector.x, vector.y, vector.z);
+		}
+
 		GLenum ToOpenGLDepthFunction(DepthFunction function)
 		{
 			switch (function)
@@ -36,6 +46,46 @@ namespace IEngine
 			case DepthFunction::Always: return GL_ALWAYS;
 			default: return GL_LESS;
 			}
+		}
+
+		void SetDepthSettings(bool depthTest, DepthFunction depthFunction, bool depthWrite)
+		{
+			if (depthTest)
+				glEnable(GL_DEPTH_TEST);
+			else
+				glDisable(GL_DEPTH_TEST);
+			glDepthFunc(ToOpenGLDepthFunction(depthFunction));
+			glDepthMask(depthWrite ? GL_TRUE : GL_FALSE);
+		}
+
+		void PushCommonData(const RendererResourceManager::MaterialResources& materialData,
+			const Matrix4x4& transform, const Matrix4x4& viewMatrix, const Matrix4x4& projectionMatrix,
+			const Vector3& cameraPosition, const Color& ambientLight)
+		{
+			PushMatrix(materialData.transformLocation, transform);
+			PushMatrix(materialData.modelLocation, transform);
+			PushMatrix(materialData.viewLocation, viewMatrix);
+			PushMatrix(materialData.projectionLocation, projectionMatrix);
+			PushVector(materialData.worldCameraPositionLocation, cameraPosition);
+			PushVector(materialData.worldAmbientLightLocation, Vector3(ambientLight.r, ambientLight.g, ambientLight.b));
+		}
+
+		void PushLightData(const RendererResourceManager::MaterialResources& materialData, const std::vector<LightSourceData>& lights)
+		{
+			GLsizei lightCount = static_cast<GLsizei>(std::min(lights.size(), static_cast<std::size_t>(RendererResourceManager::MaxPointLights)));
+			for (GLsizei i = 0; i < lightCount; ++i)
+			{
+				const LightSourceData& light = lights[static_cast<std::size_t>(i)];
+				PushVector(materialData.pointLightPositionLocations[i], light.position);
+				PushVector(materialData.pointLightColorLocations[i], Vector3(light.color.r, light.color.g, light.color.b));
+				glUniform1f(materialData.pointLightBrightnessLocations[i], light.brightness);
+				PushVector(materialData.worldPointLightPositionLocations[i], light.position);
+				PushVector(materialData.worldPointLightColorLocations[i], Vector3(light.color.r, light.color.g, light.color.b));
+				glUniform1f(materialData.worldPointLightBrightnessLocations[i], light.brightness);
+			}
+
+			glUniform1i(materialData.pointLightCountLocation, lightCount);
+			glUniform1i(materialData.worldPointLightCountLocation, lightCount);
 		}
 
 	}
@@ -118,29 +168,26 @@ namespace IEngine
 		if (materialData.shaderProgram == 0)
 			return;
 
-		if (material->_depthTestEnabled)
-			glEnable(GL_DEPTH_TEST);
-		else
-			glDisable(GL_DEPTH_TEST);
-		glDepthFunc(ToOpenGLDepthFunction(material->_depthFunction));
-		glDepthMask(material->_depthWriteEnabled ? GL_TRUE : GL_FALSE);
+		SetDepthSettings(material->_depthTestEnabled, material->_depthFunction, material->_depthWriteEnabled);
 
 		glUseProgram(materialData.shaderProgram);
-		glUniformMatrix4fv(materialData.transformLocation, 1, GL_TRUE, &transform.m00);
-		glUniformMatrix4fv(materialData.modelLocation, 1, GL_TRUE, &transform.m00);
-		glUniformMatrix4fv(materialData.viewLocation, 1, GL_TRUE, &_viewMatrix.m00);
-		glUniformMatrix4fv(materialData.projectionLocation, 1, GL_TRUE, &_projectionMatrix.m00);
-		Vector3 cameraPosition = Camera::GetPosition();
-		glUniform3f(materialData.cameraPositionLocation, cameraPosition.x, cameraPosition.y, cameraPosition.z);
-		glUniform3f(materialData.worldCameraPositionLocation, cameraPosition.x, cameraPosition.y, cameraPosition.z);
-		glUniform3f(materialData.worldAmbientLightLocation, _ambientLight.r, _ambientLight.g, _ambientLight.b);
+		PushCommonData(materialData, transform, _viewMatrix, _projectionMatrix, Camera::GetPosition(), _ambientLight);
+		PushUniformMaterialData(material, materialData.shaderProgram);
+		PushLightData(materialData, Lighting::GetAllLights());
 
+		RendererResourceManager::MeshResources& meshData = _rendererResources.GetMeshResources(mesh);
+		glBindVertexArray(meshData.vertexArray);
+		glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>((mesh->GetVertices().size() / 9) * 3));
+	}
+
+	void Graphics::PushUniformMaterialData(const Pointer<Material>& material, unsigned int shaderProgram)
+	{
 		GLint maxTextureUnits = 0;
 		glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxTextureUnits);
 		GLint nextTextureUnit = 0;
 		for (const auto& [name, value] : material->_uniforms)
 		{
-			GLint location = glGetUniformLocation(materialData.shaderProgram, name.c_str());
+			GLint location = glGetUniformLocation(shaderProgram, name.c_str());
 			if (location < 0)
 				continue;
 
@@ -154,7 +201,7 @@ namespace IEngine
 				else if constexpr (std::is_same_v<T, Vector2>)
 					glUniform2f(location, uniformValue.x, uniformValue.y);
 				else if constexpr (std::is_same_v<T, Vector3>)
-					glUniform3f(location, uniformValue.x, uniformValue.y, uniformValue.z);
+					PushVector(location, uniformValue);
 				else if constexpr (std::is_same_v<T, Vector4>)
 					glUniform4f(location, uniformValue.x, uniformValue.y, uniformValue.z, uniformValue.w);
 				else if constexpr (std::is_same_v<T, Pointer<Texture2D>>)
@@ -169,26 +216,6 @@ namespace IEngine
 				}
 			}, value);
 		}
-
-		std::vector<LightSourceData> lights = Lighting::GetAllLights();
-		GLsizei lightCount = static_cast<GLsizei>(std::min(lights.size(), static_cast<std::size_t>(RendererResourceManager::MaxPointLights)));
-		for (GLsizei i = 0; i < lightCount; ++i)
-		{
-			const LightSourceData& light = lights[static_cast<std::size_t>(i)];
-			glUniform3f(materialData.pointLightPositionLocations[i], light.position.x, light.position.y, light.position.z);
-			glUniform3f(materialData.pointLightColorLocations[i], light.color.r, light.color.g, light.color.b);
-			glUniform1f(materialData.pointLightBrightnessLocations[i], light.brightness);
-			glUniform3f(materialData.worldPointLightPositionLocations[i], light.position.x, light.position.y, light.position.z);
-			glUniform3f(materialData.worldPointLightColorLocations[i], light.color.r, light.color.g, light.color.b);
-			glUniform1f(materialData.worldPointLightBrightnessLocations[i], light.brightness);
-		}
-
-		glUniform1i(materialData.pointLightCountLocation, lightCount);
-		glUniform1i(materialData.worldPointLightCountLocation, lightCount);
-
-		RendererResourceManager::MeshResources& meshData = _rendererResources.GetMeshResources(mesh);
-		glBindVertexArray(meshData.vertexArray);
-		glDrawArrays(GL_TRIANGLES, 0, static_cast<GLsizei>((mesh->GetVertices().size() / 9) * 3));
 	}
 
 	void Graphics::ReleaseMesh(const Pointer<Mesh> mesh)

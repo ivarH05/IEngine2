@@ -34,6 +34,7 @@ namespace IEngine
 		static void ReleaseMaterial(const Pointer<Material> material);
 		static void ReleaseMesh(const Pointer<Mesh> mesh);
 		static void ReleaseTexture(Texture2D* texture);
+		static void PushUniformMaterialData(const Pointer<Material>& material, unsigned int shaderProgram);
 	};
 }
 
