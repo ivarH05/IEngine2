@@ -64,6 +64,11 @@ namespace IEngine
 		_depthWriteEnabled = enabled;
 	}
 
+	void Material::SetCullingMode(CullingMode mode)
+	{
+		_faceCullingMode = mode;
+	}
+
 	void Material::SetTransparency(bool transparent)
 	{
 		_transparent = transparent;

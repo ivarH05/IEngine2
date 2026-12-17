@@ -24,6 +24,13 @@ namespace IEngine
         Always
     };
 
+    enum class CullingMode
+    {
+        BackFace,
+        FrontFace,
+        None
+    };
+
     class Graphics;
     class Material : public Object
     {
@@ -36,6 +43,7 @@ namespace IEngine
         bool _depthTestEnabled = true;
         DepthFunction _depthFunction = DepthFunction::Less;
         bool _depthWriteEnabled = true;
+        CullingMode _faceCullingMode = CullingMode::BackFace;
         bool _transparent = false;
 
         friend class Graphics;
@@ -54,6 +62,7 @@ namespace IEngine
         void SetDepthTestEnabled(bool enabled);
         void SetDepthFunction(DepthFunction function);
         void SetDepthWriteEnabled(bool enabled);
+        void SetCullingMode(CullingMode mode);
         void SetTransparency(bool transparent);
         bool IsTransparent() const;
         virtual void OnDestroy() override;

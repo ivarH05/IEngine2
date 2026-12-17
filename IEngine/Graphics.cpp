@@ -107,6 +107,24 @@ namespace IEngine
 			glDepthMask(depthWrite ? GL_TRUE : GL_FALSE);
 		}
 
+		void SetFaceCulling(CullingMode mode)
+		{
+			switch (mode)
+			{
+			case CullingMode::BackFace:
+				glEnable(GL_CULL_FACE);
+				glCullFace(GL_BACK);
+				break;
+			case CullingMode::FrontFace:
+				glEnable(GL_CULL_FACE);
+				glCullFace(GL_FRONT);
+				break;
+			case CullingMode::None:
+				glDisable(GL_CULL_FACE);
+				break;
+			}
+		}
+
 		void PushCommonData(const RendererResourceManager::MaterialResources& materialData,
 			const Matrix4x4& transform, const Matrix4x4& viewMatrix, const Matrix4x4& projectionMatrix,
 			const Vector3& cameraPosition, const Color& ambientLight)
@@ -251,6 +269,7 @@ namespace IEngine
 		if (materialData.shaderProgram == 0)
 			return;
 
+		SetFaceCulling(material->_faceCullingMode);
 		SetDepthSettings(material->_depthTestEnabled, material->_depthFunction, material->_depthWriteEnabled);
 
 		glUseProgram(materialData.shaderProgram);
