@@ -18,6 +18,8 @@ namespace IEngine
 	{
 		GLFWwindow* _window = nullptr;
 		bool _glfwInitialized = false;
+		int _framebufferWidth = 1;
+		int _framebufferHeight = 1;
 		Matrix4x4 _viewMatrix = Matrix4x4::Identity();
 		Matrix4x4 _projectionMatrix = Matrix4x4::Identity();
 		Color _ambientLight = Color::Black();
@@ -30,6 +32,25 @@ namespace IEngine
 			float cameraDepth;
 		};
 		std::vector<TransparentDraw> _transparentDraws;
+
+		void FramebufferSizeCallback(GLFWwindow*, int width, int height)
+		{
+			_framebufferWidth = width;
+			_framebufferHeight = height;
+			glViewport(0, 0, width, height);
+		}
+
+		Matrix4x4 GetScreenMatrix()
+		{
+			if (_framebufferWidth <= 0 || _framebufferHeight <= 0)
+				return Matrix4x4::Identity();
+
+			return Matrix4x4(
+				2.0f / _framebufferWidth, 0.0f, 0.0f, -1.0f,
+				0.0f, 2.0f / _framebufferHeight, 0.0f, -1.0f,
+				0.0f, 0.0f, 1.0f, 0.0f,
+				0.0f, 0.0f, 0.0f, 1.0f);
+		}
 
 		void QuickSortTransparentDraws(std::vector<TransparentDraw>& draws,
 			std::vector<TransparentDraw>::difference_type low,
@@ -127,12 +148,14 @@ namespace IEngine
 
 		void PushCommonData(const RendererResourceManager::MaterialResources& materialData,
 			const Matrix4x4& transform, const Matrix4x4& viewMatrix, const Matrix4x4& projectionMatrix,
+			const Matrix4x4& screenMatrix,
 			const Vector3& cameraPosition, const Color& ambientLight)
 		{
 			PushMatrix(materialData.transformLocation, transform);
 			PushMatrix(materialData.modelLocation, transform);
 			PushMatrix(materialData.viewLocation, viewMatrix);
 			PushMatrix(materialData.projectionLocation, projectionMatrix);
+			PushMatrix(materialData.screenLocation, screenMatrix);
 			PushVector(materialData.worldCameraPositionLocation, cameraPosition);
 			PushVector(materialData.worldAmbientLightLocation, Vector3(ambientLight.r, ambientLight.g, ambientLight.b));
 		}
@@ -185,7 +208,9 @@ namespace IEngine
 			return false;
 		}
 
-		glViewport(0, 0, width, height);
+		glfwSetFramebufferSizeCallback(_window, FramebufferSizeCallback);
+		glfwGetFramebufferSize(_window, &_framebufferWidth, &_framebufferHeight);
+		glViewport(0, 0, _framebufferWidth, _framebufferHeight);
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		return true;
@@ -273,7 +298,8 @@ namespace IEngine
 		SetDepthSettings(material->_depthTestEnabled, material->_depthFunction, material->_depthWriteEnabled);
 
 		glUseProgram(materialData.shaderProgram);
-		PushCommonData(materialData, transform, _viewMatrix, _projectionMatrix, Camera::GetPosition(), _ambientLight);
+		PushCommonData(materialData, transform, _viewMatrix, _projectionMatrix, GetScreenMatrix(),
+			Camera::GetPosition(), _ambientLight);
 		PushUniformMaterialData(material, materialData.shaderProgram);
 		PushLightData(materialData, Lighting::GetAllLights());
 

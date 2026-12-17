@@ -297,6 +297,11 @@ namespace IEngine
 		return _localMatrix;
 	}
 
+	Matrix4x4 Transform::GetRenderMatrix()
+	{
+		return GetMatrix();
+	}
+
 	void Transform::MarkDirty(bool position, bool rotation, bool scale, bool includeSelf)
 	{
 		if (includeSelf)

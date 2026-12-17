@@ -43,6 +43,7 @@ namespace IEngine
 			GLint modelLocation = -1;
 			GLint viewLocation = -1;
 			GLint projectionLocation = -1;
+			GLint screenLocation = -1;
 			GLint worldCameraPositionLocation = -1;
 			GLint worldAmbientLightLocation = -1;
 			GLint pointLightCountLocation = -1;

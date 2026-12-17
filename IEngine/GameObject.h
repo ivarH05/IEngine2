@@ -17,6 +17,7 @@ namespace IEngine
 	{
 	public:
 		GameObject();
+		static Pointer<GameObject> Create2D();
 
 		template <typename T>
 		Pointer<T> AddComponent();
@@ -27,6 +28,8 @@ namespace IEngine
 		const Pointer<Transform> transform;
 
 	private:
+		explicit GameObject(Pointer<Transform> transform);
+
 		std::vector<Pointer<Component>> _components;
 	};
 }

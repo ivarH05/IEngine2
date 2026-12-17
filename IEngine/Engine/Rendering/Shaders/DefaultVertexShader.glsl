@@ -4,6 +4,7 @@ struct MeshData
 	vec3 localPosition;
 	vec3 worldPosition;
 	vec3 viewPosition;
+    vec3 screenPosition;
 	vec3 localNormal;
 	vec3 worldNormal;
 	vec3 viewNormal;
@@ -17,6 +18,7 @@ layout (location = 2) in vec2 aUV;
 uniform mat4 modelMatrix;
 uniform mat4 viewMatrix;
 uniform mat4 projectionMatrix;
+uniform mat4 screenMatrix;
 
 out MeshData meshData;
 
@@ -32,5 +34,10 @@ void main()
     vec4 viewPosition4 = viewMatrix * worldPosition4;
     meshData.viewPosition = viewPosition4.xyz;
     meshData.viewNormal = transpose(inverse(mat3(viewMatrix))) * meshData.worldNormal;
-    gl_Position = projectionMatrix * viewPosition4;
+    vec4 clipPosition = projectionMatrix * viewPosition4;
+    vec3 normalizedDevicePosition = clipPosition.xyz / clipPosition.w;
+    meshData.screenPosition = vec3(
+        (normalizedDevicePosition.xy + vec2(1.0)) / vec2(screenMatrix[0][0], screenMatrix[1][1]),
+        normalizedDevicePosition.z);
+    gl_Position = clipPosition;
 }

@@ -11,6 +11,7 @@
 #include "Camera.h"
 #include "PointLight.h"
 #include "Texture2D.h"
+#include <iostream>
 
 using namespace IEngine;
 
@@ -22,21 +23,33 @@ int main()
 
 	Pointer<Mesh> mesh = Mesh::Cube();
 
-	Pointer<Material> material = new Material();
-	material->SetUniform("materialData.baseColor", new Texture2D("Engine/Rendering/Sprites/Circle.png"));
-	material->SetTransparency(true);
-	material->SetUniform("materialData.albedo", Color::White());
-	material->SetUniform("materialData.smoothness", 0.1f);
-	material->SetUniform("materialData.metallic", 0.0f);
+	Pointer<Material> material1 = new Material();
+	material1->SetUniform("materialData.baseColor", new Texture2D("Engine/Rendering/Sprites/Circle.png"));
+	material1->SetTransparency(true);
+	material1->SetUniform("materialData.albedo", Color::White());
+	material1->SetUniform("materialData.smoothness", 0.1f);
+	material1->SetUniform("materialData.metallic", 0.0f);
+
+	Pointer<Material> material2 = new Material();
+	material2->SetUniform("materialData.albedo", Color::White());
+	material2->SetUniform("materialData.smoothness", 1.0f);
+	material2->SetUniform("materialData.metallic", 1.0f);
+
+	Pointer<Material> material3 = new Material();
+	material3->SetUniform("materialData.albedo", Color::White());
+	material3->SetUniform("materialData.smoothness", 1.0f);
+	material3->SetUniform("materialData.metallic", 0.0f);
+
 
 	Pointer<GameObject> object = new GameObject();
-	object->AddComponent<SpriteRenderer>();
-	object->GetComponent<SpriteRenderer>()->SetSprite("Engine/Rendering/Sprites/Circle.png");
+	object->AddComponent<MeshRenderer>();
+	object->GetComponent<MeshRenderer>()->SetMaterial(material1.Get());
+	object->GetComponent<MeshRenderer>()->SetMesh(mesh);
 	object->transform->name = "Object 0";
 
 	Pointer<GameObject> object1 = new GameObject();
 	object1->AddComponent<MeshRenderer>();
-	object1->GetComponent<MeshRenderer>()->SetMaterial(material.Get());
+	object1->GetComponent<MeshRenderer>()->SetMaterial(material2.Get());
 	object1->GetComponent<MeshRenderer>()->SetMesh(mesh);
 	object1->transform->name = "Object 1";
 	object1->transform->SetParent(object->transform);
@@ -46,9 +59,14 @@ int main()
 
 	Pointer<GameObject> object2 = new GameObject();
 	object2->AddComponent<MeshRenderer>();
-	object2->GetComponent<MeshRenderer>()->SetMaterial(material.Get());
+	object2->GetComponent<MeshRenderer>()->SetMaterial(material3.Get());
 	object2->GetComponent<MeshRenderer>()->SetMesh(mesh);
+	object2->transform->SetEulerAngles(Vector3(0, 45, 0));
 	object2->transform->name = "Object 2";
+
+	Pointer<GameObject> object3 = GameObject::Create2D();
+	object3->AddComponent<SpriteRenderer>();
+	object3->GetComponent<SpriteRenderer>()->SetSprite("Engine/Rendering/Sprites/Circle.png");
 
 	Pointer<GameObject> camera = new GameObject();
 	camera->AddComponent<Camera>();
@@ -117,6 +135,8 @@ int main()
 		object->transform->SetPosition(pos);
 		object->transform->SetLocalEulerAngles(rot);
 		object->transform->SetLossyScale(scale);
+
+		object3->transform->SetPosition(Vector3(Input::GetMousePosition().x, Input::GetMousePosition().y, 0));
 	}
 
 	Graphics::Shutdown();

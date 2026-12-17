@@ -100,6 +100,8 @@
     <ClCompile Include="UIElement.cpp">
       <Filter>UI</Filter>
     </ClCompile>
+    <ClCompile Include="RectTransform.cpp" />
+    <ClCompile Include="Rect.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Vector3.h">
@@ -201,6 +203,8 @@
     <ClInclude Include="UIElement.h">
       <Filter>UI</Filter>
     </ClInclude>
+    <ClInclude Include="RectTransform.h" />
+    <ClInclude Include="Rect.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Core">

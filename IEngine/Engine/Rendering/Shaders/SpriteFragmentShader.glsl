@@ -6,6 +6,7 @@ struct MeshData
 	vec3 localPosition;
 	vec3 worldPosition;
 	vec3 viewPosition;
+	vec3 screenPosition;
 	vec3 localNormal;
 	vec3 worldNormal;
 	vec3 viewNormal;
