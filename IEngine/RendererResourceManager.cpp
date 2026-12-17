@@ -1,28 +1,15 @@
 #include "RendererResourceManager.h"
-#include <fstream>
 #include <iostream>
-#include <sstream>
+#include <limits>
+#include "FileManager.h"
 #include "Material.h"
 #include "Mesh.h"
+#include "Texture2D.h"
 
 namespace IEngine
 {
 	namespace
 	{
-		std::string ReadTextFile(const std::string& path)
-		{
-			std::ifstream file(path);
-			if (!file)
-			{
-				std::cerr << "Failed to open shader file: " << path << '\n';
-				return {};
-			}
-
-			std::stringstream buffer;
-			buffer << file.rdbuf();
-			return buffer.str();
-		}
-
 		GLuint CompileShader(GLenum type, const std::string& source, const std::string& path)
 		{
 			GLuint shader = glCreateShader(type);
@@ -46,8 +33,8 @@ namespace IEngine
 
 		GLuint CreateMaterialProgram(const Pointer<Material>& material)
 		{
-			std::string vertexSource = ReadTextFile(material->GetVertexShaderPath());
-			std::string fragmentSource = ReadTextFile(material->GetFragmentShaderPath());
+			std::string vertexSource = FileManager::ReadTextFile(material->GetVertexShaderPath());
+			std::string fragmentSource = FileManager::ReadTextFile(material->GetFragmentShaderPath());
 			if (vertexSource.empty() || fragmentSource.empty())
 				return 0;
 
@@ -99,27 +86,78 @@ namespace IEngine
 
 			const std::vector<float>& vertices = mesh->GetVertices();
 			const std::vector<Vector3>& normals = mesh->GetNormals();
+			const std::vector<Vector2>& uvs = mesh->GetUVs();
 			std::vector<float> vertexData;
-			vertexData.reserve(vertices.size() * 2);
+			vertexData.reserve((vertices.size() / 3) * 8);
 			for (std::size_t i = 0; i + 8 < vertices.size(); i += 9)
 			{
 				for (std::size_t vertex = i; vertex < i + 9; vertex += 3)
 				{
-					std::size_t normalIndex = vertex / 3;
-					Vector3 normal = normalIndex < normals.size() ? normals[normalIndex] : Vector3::Zero();
-					vertexData.insert(vertexData.end(), { vertices[vertex], vertices[vertex + 1], vertices[vertex + 2], normal.x, normal.y, normal.z });
+					const std::size_t vertexIndex = vertex / 3;
+					const Vector3 normal = vertexIndex < normals.size() ? normals[vertexIndex] : Vector3::Zero();
+					const Vector2 uv = vertexIndex < uvs.size() ? uvs[vertexIndex] : Vector2(0.0f, 0.0f);
+					vertexData.insert(vertexData.end(), { vertices[vertex], vertices[vertex + 1], vertices[vertex + 2], normal.x, normal.y, normal.z, uv.x, uv.y });
 				}
 			}
 
 			glBufferData(GL_ARRAY_BUFFER, vertexData.size() * sizeof(float), vertexData.data(), GL_STATIC_DRAW);
-			glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), nullptr);
+			glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), nullptr);
 			glEnableVertexAttribArray(0);
-			glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), reinterpret_cast<void*>(3 * sizeof(float)));
+			glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(3 * sizeof(float)));
 			glEnableVertexAttribArray(1);
+			glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), reinterpret_cast<void*>(6 * sizeof(float)));
+			glEnableVertexAttribArray(2);
 			glBindVertexArray(0);
 		}
 
 		return iterator->second;
+	}
+
+	GLuint RendererResourceManager::GetTexture(const Pointer<Texture2D>& texture)
+	{
+		if (!texture || !texture->IsLoaded())
+			return GetWhiteTexture();
+
+		if (texture->GetWidth() > (std::numeric_limits<GLsizei>::max)()
+			|| texture->GetHeight() > (std::numeric_limits<GLsizei>::max)())
+		{
+			std::cerr << "Texture dimensions exceed the OpenGL limit: " << texture->GetWidth() << 'x' << texture->GetHeight() << '\n';
+			return GetWhiteTexture();
+		}
+
+		auto [iterator, inserted] = _textureResources.try_emplace(texture->guid);
+		TextureResources& resources = iterator->second;
+		if (inserted)
+		{
+			glGenTextures(1, &resources.texture);
+			glBindTexture(GL_TEXTURE_2D, resources.texture);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, static_cast<GLsizei>(texture->GetWidth()),
+				static_cast<GLsizei>(texture->GetHeight()), 0, GL_RGBA, GL_UNSIGNED_BYTE,
+				texture->GetPixelData().data());
+		}
+
+		return resources.texture;
+	}
+
+	GLuint RendererResourceManager::GetWhiteTexture()
+	{
+		if (_whiteTexture == 0)
+		{
+			constexpr std::uint8_t whitePixel[] = { 255, 255, 255, 255 };
+			glGenTextures(1, &_whiteTexture);
+			glBindTexture(GL_TEXTURE_2D, _whiteTexture);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, whitePixel);
+		}
+
+		return _whiteTexture;
 	}
 
 	RendererResourceManager::MaterialResources& RendererResourceManager::GetMaterialResources(const Pointer<Material>& material)
@@ -138,11 +176,38 @@ namespace IEngine
 		resources.modelLocation = glGetUniformLocation(resources.shaderProgram, "modelMatrix");
 		resources.viewLocation = glGetUniformLocation(resources.shaderProgram, "viewMatrix");
 		resources.projectionLocation = glGetUniformLocation(resources.shaderProgram, "projectionMatrix");
-		resources.cameraPositionLocation = glGetUniformLocation(resources.shaderProgram, "cameraPosition");
+		resources.screenLocation = glGetUniformLocation(resources.shaderProgram, "screenMatrix");
 		resources.worldCameraPositionLocation = glGetUniformLocation(resources.shaderProgram, "worldData.cameraPosition");
 		resources.worldAmbientLightLocation = glGetUniformLocation(resources.shaderProgram, "worldData.ambientLight");
 		resources.pointLightCountLocation = glGetUniformLocation(resources.shaderProgram, "pointLightCount");
 		resources.worldPointLightCountLocation = glGetUniformLocation(resources.shaderProgram, "worldData.pointLightCount");
+		GLint activeUniformCount = 0;
+		GLint maxUniformNameLength = 0;
+		glGetProgramiv(resources.shaderProgram, GL_ACTIVE_UNIFORMS, &activeUniformCount);
+		glGetProgramiv(resources.shaderProgram, GL_ACTIVE_UNIFORM_MAX_LENGTH, &maxUniformNameLength);
+		std::vector<GLchar> uniformName(static_cast<std::size_t>(maxUniformNameLength));
+		for (GLint index = 0; index < activeUniformCount; ++index)
+		{
+			GLsizei nameLength = 0;
+			GLint arraySize = 0;
+			GLenum type = 0;
+			glGetActiveUniform(resources.shaderProgram, static_cast<GLuint>(index), maxUniformNameLength,
+				&nameLength, &arraySize, &type, uniformName.data());
+			if (type != GL_SAMPLER_2D)
+				continue;
+
+			const std::string baseName(uniformName.data(), static_cast<std::size_t>(nameLength));
+			const std::size_t arrayIndex = baseName.find("[0]");
+			for (GLint element = 0; element < arraySize; ++element)
+			{
+				std::string name = baseName;
+				if (arrayIndex != std::string::npos)
+					name.replace(arrayIndex, 3, "[" + std::to_string(element) + "]");
+				const GLint location = glGetUniformLocation(resources.shaderProgram, name.c_str());
+				if (location >= 0)
+					resources.sampler2DUniforms.push_back({ std::move(name), location });
+			}
+		}
 		for (GLsizei i = 0; i < MaxPointLights; ++i)
 		{
 			std::string prefix = "pointLights[" + std::to_string(i) + "].";
@@ -173,6 +238,20 @@ namespace IEngine
 		_meshResources.erase(iterator);
 	}
 
+	void RendererResourceManager::ReleaseTexture(Texture2D* texture)
+	{
+		if (!texture)
+			return;
+
+		auto iterator = _textureResources.find(texture->guid);
+		if (iterator == _textureResources.end())
+			return;
+
+		if (iterator->second.texture != 0)
+			glDeleteTextures(1, &iterator->second.texture);
+		_textureResources.erase(iterator);
+	}
+
 	void RendererResourceManager::ReleaseMaterial(const Pointer<Material>& material)
 	{
 		if (!material)
@@ -195,6 +274,19 @@ namespace IEngine
 			glDeleteBuffers(1, &resources.vertexBuffer);
 		}
 		_meshResources.clear();
+
+		for (const auto& [guid, resources] : _textureResources)
+		{
+			if (resources.texture != 0)
+				glDeleteTextures(1, &resources.texture);
+		}
+		_textureResources.clear();
+
+		if (_whiteTexture != 0)
+		{
+			glDeleteTextures(1, &_whiteTexture);
+			_whiteTexture = 0;
+		}
 
 		for (const auto& [guid, resources] : _materialResources)
 		{

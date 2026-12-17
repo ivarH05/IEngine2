@@ -13,14 +13,17 @@ struct MeshData
 	vec3 localPosition;
 	vec3 worldPosition;
 	vec3 viewPosition;
+	vec3 screenPosition;
 	vec3 localNormal;
 	vec3 worldNormal;
 	vec3 viewNormal;
+	vec2 uv;
 };
 
 struct MaterialData
 {
-	vec3 albedo;
+	sampler2D baseColor;
+	vec4 albedo;
 	float metallic;
 	float smoothness;
 };
@@ -40,8 +43,17 @@ uniform WorldData worldData;
 
 out vec4 FragColor;
 
+
+vec4 GetAlbedo()
+{
+	vec4 baseColor = texture(materialData.baseColor, meshData.uv);
+	return materialData.albedo * baseColor;
+}
+
 vec3 GetLighting(LightSourceData light)
 {
+	vec3 albedo = GetAlbedo().rgb;
+
 	vec3 normal = normalize(meshData.worldNormal);
 	vec3 viewDirection = normalize(worldData.cameraPosition - meshData.worldPosition);
 
@@ -71,26 +83,28 @@ vec3 GetLighting(LightSourceData light)
 	float diffuseContribution = diffuse * (1.0 - metallic);
 	float specularStrength = fresnel + (1.0 - fresnel) * metallic;
 
-	return light.color * (diffuseContribution * materialData.albedo + specular * specularStrength) * attenuation;
+	return light.color * (diffuseContribution * albedo + specular * specularStrength) * attenuation;
 }
 
-vec3 CalculateLightProperties()
+vec4 CalculateLightProperties()
 {
-	vec3 lighting = worldData.ambientLight * materialData.albedo;
+	vec4 albedo = GetAlbedo();
+	vec3 lighting = worldData.ambientLight * albedo.rgb;
+
 	int lightCount = clamp(worldData.pointLightCount, 0, MAX_POINT_LIGHTS);
 	for (int i = 0; i < lightCount; ++i)
 		lighting += GetLighting(worldData.pointLights[i]);
 
-	return lighting;
+	return vec4(lighting, albedo.a);
 }
 
 void main()
 {
-	vec3 colorLinear = CalculateLightProperties();
+	vec4 colorLinear = CalculateLightProperties();
 
 	// apply gamma correction (assume ambientColor, diffuseColor and specColor
 	// have been linearized, i.e. have no gamma correction in them)
-	vec3 colorGammaCorrected = pow(colorLinear, vec3(1.0 / 2.2));
+	vec3 colorGammaCorrected = pow(colorLinear.rgb, vec3(1.0 / 2.2));
 	// use the gamma corrected color in the fragment
-	FragColor = vec4(colorGammaCorrected, 1.0);
+	FragColor = vec4(colorGammaCorrected, colorLinear.a);
 }

@@ -39,6 +39,16 @@ namespace IEngine
 		_uniforms.insert_or_assign(name, value);
 	}
 
+	void Material::SetUniform(const std::string& name, const Color& value)
+	{
+		_uniforms.insert_or_assign(name, value);
+	}
+
+	void Material::SetUniform(const std::string& name, const Pointer<Texture2D>& value)
+	{
+		_uniforms.insert_or_assign(name, value);
+	}
+
 	void Material::SetDepthTestEnabled(bool enabled)
 	{
 		_depthTestEnabled = enabled;
@@ -52,6 +62,21 @@ namespace IEngine
 	void Material::SetDepthWriteEnabled(bool enabled)
 	{
 		_depthWriteEnabled = enabled;
+	}
+
+	void Material::SetCullingMode(CullingMode mode)
+	{
+		_faceCullingMode = mode;
+	}
+
+	void Material::SetTransparency(bool transparent)
+	{
+		_transparent = transparent;
+	}
+
+	bool Material::IsTransparent() const
+	{
+		return _transparent;
 	}
 
 	void Material::OnDestroy()

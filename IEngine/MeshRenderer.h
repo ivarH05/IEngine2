@@ -28,7 +28,7 @@ namespace IEngine
             if (!_mesh || !_material)
                 return;
 
-            Graphics::RenderMesh(_mesh, _material, transform->GetMatrix());
+            Graphics::RenderMesh(_mesh, _material, transform->GetRenderMatrix());
         }
     };
 }

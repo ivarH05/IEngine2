@@ -37,7 +37,6 @@
     <ClCompile Include="MonoBehaviourManager.cpp">
       <Filter>Core\Runtime</Filter>
     </ClCompile>
-    <ClCompile Include="ObjectManager.cpp" />
     <ClCompile Include="Component.cpp">
       <Filter>Core\Scene</Filter>
     </ClCompile>
@@ -83,6 +82,26 @@
     <ClCompile Include="RendererResourceManager.cpp">
       <Filter>Core\Rendering</Filter>
     </ClCompile>
+    <ClCompile Include="ObjectManager.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Texture2D.cpp">
+      <Filter>Core\Rendering\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="SpriteRenderer.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Sprite.cpp">
+      <Filter>UI\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="FileManager.cpp">
+      <Filter>Core\File Management</Filter>
+    </ClCompile>
+    <ClCompile Include="UIElement.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
+    <ClCompile Include="RectTransform.cpp" />
+    <ClCompile Include="Rect.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Vector3.h">
@@ -118,14 +137,12 @@
     <ClInclude Include="Transform.h">
       <Filter>Core\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Event.h" />
     <ClInclude Include="MonoBehaviour.h">
       <Filter>Core\Runtime</Filter>
     </ClInclude>
     <ClInclude Include="MonoBehaviourManager.h">
       <Filter>Core\Runtime</Filter>
     </ClInclude>
-    <ClInclude Include="ObjectManager.h" />
     <ClInclude Include="MeshRenderer.h">
       <Filter>Rendering</Filter>
     </ClInclude>
@@ -165,6 +182,29 @@
     <ClInclude Include="RendererResourceManager.h">
       <Filter>Core\Rendering</Filter>
     </ClInclude>
+    <ClInclude Include="Event.h">
+      <Filter>Core\Memory</Filter>
+    </ClInclude>
+    <ClInclude Include="ObjectManager.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Texture2D.h">
+      <Filter>Core\Rendering\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="SpriteRenderer.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Sprite.h">
+      <Filter>UI\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="FileManager.h">
+      <Filter>Core\File Management</Filter>
+    </ClInclude>
+    <ClInclude Include="UIElement.h">
+      <Filter>UI</Filter>
+    </ClInclude>
+    <ClInclude Include="RectTransform.h" />
+    <ClInclude Include="Rect.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Core">
@@ -215,6 +255,15 @@
     <Filter Include="Core\Rendering\Data">
       <UniqueIdentifier>{72cf6c17-c703-4c18-b059-398a9a2d37b4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="UI">
+      <UniqueIdentifier>{3dd269de-6bbf-4c64-bd78-ad4713f55d4a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="UI\Data">
+      <UniqueIdentifier>{d9b77797-414a-4664-a366-a0de3f8c5609}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\File Management">
+      <UniqueIdentifier>{0c78e634-3b8e-4be8-93f4-61071fa4f86c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="Engine\Rendering\Shaders\DefaultFragmentShader.glsl">
@@ -234,6 +283,12 @@
     </None>
     <None Include="MonoBehaviourManager.inl">
       <Filter>Core\Runtime</Filter>
+    </None>
+    <None Include="Engine\Rendering\Shaders\SpriteVertexShader.glsl">
+      <Filter>Engine\Rendering\Shaders</Filter>
+    </None>
+    <None Include="Engine\Rendering\Shaders\SpriteFragmentShader.glsl">
+      <Filter>Engine\Rendering\Shaders</Filter>
     </None>
   </ItemGroup>
 </Project>

@@ -41,7 +41,8 @@ namespace IEngine
 		void SetLocalRotation(const Quaternion& value);
 
 		Matrix4x4 GetMatrix();
-		Matrix4x4 GetLocalMatrix();
+		virtual Matrix4x4 GetLocalMatrix();
+		virtual Matrix4x4 GetRenderMatrix();
 
 		Pointer<Transform> GetParent() const;
 		void SetParent(const Pointer<Transform> value);

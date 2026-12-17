@@ -50,10 +50,23 @@ namespace IEngine
 		if (window == nullptr)
 			return Vector2::Zero();
 
+		int windowWidth = 0;
+		int windowHeight = 0;
+		int framebufferWidth = 0;
+		int framebufferHeight = 0;
+		glfwGetWindowSize(window, &windowWidth, &windowHeight);
+		glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
+		if (windowWidth <= 0 || windowHeight <= 0 || framebufferWidth <= 0 || framebufferHeight <= 0)
+			return Vector2::Zero();
+
 		double x;
 		double y;
 		glfwGetCursorPos(window, &x, &y);
-		return Vector2(static_cast<float>(x), static_cast<float>(y));
+		const float scaleX = static_cast<float>(framebufferWidth) / windowWidth;
+		const float scaleY = static_cast<float>(framebufferHeight) / windowHeight;
+		return Vector2(
+			static_cast<float>(x) * scaleX,
+			static_cast<float>(framebufferHeight) - static_cast<float>(y) * scaleY);
 	}
 
 	bool Input::GetMouseButton(const int button)
