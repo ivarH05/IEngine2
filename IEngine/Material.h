@@ -4,6 +4,7 @@
 #include "Vector2.h"
 #include "Vector3.h"
 #include "Vector4.h"
+#include "Color.h"
 #include "Texture2D.h"
 #include <string>
 #include <unordered_map>
@@ -27,7 +28,7 @@ namespace IEngine
     class Material : public Object
     {
     private:
-        using UniformValue = std::variant<int, float, Vector2, Vector3, Vector4, Pointer<Texture2D>>;
+        using UniformValue = std::variant<int, float, Vector2, Vector3, Vector4, Color, Pointer<Texture2D>>;
 
         std::string _vertexScript = "Engine/Rendering/Shaders/DefaultVertexShader.glsl";
         std::string _fragmentScript = "Engine/Rendering/Shaders/DefaultFragmentShader.glsl";
@@ -47,6 +48,7 @@ namespace IEngine
         void SetUniform(const std::string& name, const Vector2& value);
         void SetUniform(const std::string& name, const Vector3& value);
         void SetUniform(const std::string& name, const Vector4& value);
+        void SetUniform(const std::string& name, const Color& value);
         void SetUniform(const std::string& name, const Pointer<Texture2D>& value);
         void SetDepthTestEnabled(bool enabled);
         void SetDepthFunction(DepthFunction function);

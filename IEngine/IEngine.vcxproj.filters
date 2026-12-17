@@ -97,6 +97,9 @@
     <ClCompile Include="FileManager.cpp">
       <Filter>Core\File Management</Filter>
     </ClCompile>
+    <ClCompile Include="UIElement.cpp">
+      <Filter>UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Vector3.h">
@@ -195,6 +198,9 @@
     <ClInclude Include="FileManager.h">
       <Filter>Core\File Management</Filter>
     </ClInclude>
+    <ClInclude Include="UIElement.h">
+      <Filter>UI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Core">
@@ -273,6 +279,12 @@
     </None>
     <None Include="MonoBehaviourManager.inl">
       <Filter>Core\Runtime</Filter>
+    </None>
+    <None Include="Engine\Rendering\Shaders\SpriteVertexShader.glsl">
+      <Filter>Engine\Rendering\Shaders</Filter>
+    </None>
+    <None Include="Engine\Rendering\Shaders\SpriteFragmentShader.glsl">
+      <Filter>Engine\Rendering\Shaders</Filter>
     </None>
   </ItemGroup>
 </Project>

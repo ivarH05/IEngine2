@@ -1,8 +1,10 @@
+#pragma once
 #include "Graphics.h"
 #include "Input.h"
 #include "GameObject.h"
 #include "Transform.h"
 #include "MeshRenderer.h"
+#include "SpriteRenderer.h"
 #include "Pointer.h"
 #include "MonoBehaviourManager.h"
 #include "Time.h"
@@ -19,28 +21,20 @@ int main()
 	Graphics::SetAmbientLight(Color(0.0f, 0.0f, 0.0f));
 
 	Pointer<Mesh> mesh = Mesh::Cube();
-	Pointer<Material> material1 = new Material();
-	Pointer<Texture2D> checkerTexture = new Texture2D("Engine/Rendering/Textures/Checker.png");
-	material1->SetUniform("materialData.baseColor", checkerTexture);
-	material1->SetUniform("materialData.albedo", Vector3(0.9f, 0.9f, 0.9f));
-	material1->SetUniform("materialData.smoothness", 1.0f);
-	material1->SetUniform("materialData.metallic", 0.0f);
 
-	Pointer<Material> material2 = new Material();
-	material2->SetUniform("materialData.albedo", Vector3(0.9f, 0.9f, 0.9f));
-	material2->SetUniform("materialData.smoothness", 0.1f);
-	material2->SetUniform("materialData.metallic", 1.0f);
+	Pointer<Material> material = new Material();
+	material->SetUniform("materialData.albedo", Vector3(0.9f, 0.9f, 0.9f));
+	material->SetUniform("materialData.smoothness", 0.1f);
+	material->SetUniform("materialData.metallic", 0.0f);
 
 	Pointer<GameObject> object = new GameObject();
-	object->AddComponent<MeshRenderer>();
+	object->AddComponent<SpriteRenderer>();
+	object->GetComponent<SpriteRenderer>()->SetSprite("Engine/Rendering/Sprites/Circle.png");
 	object->transform->name = "Object 0";
-
-	object->GetComponent<MeshRenderer>()->SetMaterial(material1.Get());
-	object->GetComponent<MeshRenderer>()->SetMesh(mesh);
 
 	Pointer<GameObject> object1 = new GameObject();
 	object1->AddComponent<MeshRenderer>();
-	object1->GetComponent<MeshRenderer>()->SetMaterial(material2.Get());
+	object1->GetComponent<MeshRenderer>()->SetMaterial(material.Get());
 	object1->GetComponent<MeshRenderer>()->SetMesh(mesh);
 	object1->transform->name = "Object 1";
 	object1->transform->SetParent(object->transform);

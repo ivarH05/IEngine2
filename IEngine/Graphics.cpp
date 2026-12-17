@@ -220,6 +220,8 @@ namespace IEngine
 					PushVector(location, uniformValue);
 				else if constexpr (std::is_same_v<T, Vector4>)
 					glUniform4f(location, uniformValue.x, uniformValue.y, uniformValue.z, uniformValue.w);
+				else if constexpr (std::is_same_v<T, Color>)
+					glUniform4f(location, uniformValue.r, uniformValue.g, uniformValue.b, uniformValue.a);
 				else if constexpr (std::is_same_v<T, Pointer<Texture2D>>)
 				{
 					if (nextTextureUnit >= maxTextureUnits)

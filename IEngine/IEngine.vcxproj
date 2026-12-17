@@ -163,6 +163,7 @@ opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClCompile Include="Texture2D.cpp" />
     <ClCompile Include="Time.cpp" />
     <ClCompile Include="Transform.cpp" />
+    <ClCompile Include="UIElement.cpp" />
     <ClCompile Include="Vector2.cpp" />
     <ClCompile Include="Vector3.cpp" />
     <ClCompile Include="Vector4.cpp" />
@@ -197,6 +198,7 @@ opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClInclude Include="Texture2D.h" />
     <ClInclude Include="Time.h" />
     <ClInclude Include="Transform.h" />
+    <ClInclude Include="UIElement.h" />
     <ClInclude Include="Vector2.h" />
     <ClInclude Include="Vector3.h" />
     <ClInclude Include="Vector4.h" />
@@ -204,6 +206,8 @@ opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
   <ItemGroup>
     <None Include="Engine\Rendering\Shaders\DefaultFragmentShader.glsl" />
     <None Include="Engine\Rendering\Shaders\DefaultVertexShader.glsl" />
+    <None Include="Engine\Rendering\Shaders\SpriteFragmentShader.glsl" />
+    <None Include="Engine\Rendering\Shaders\SpriteVertexShader.glsl" />
     <None Include="GameObject.inl" />
     <None Include="MonoBehaviour.inl" />
     <None Include="MonoBehaviourManager.inl" />

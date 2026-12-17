@@ -39,6 +39,11 @@ namespace IEngine
 		_uniforms.insert_or_assign(name, value);
 	}
 
+	void Material::SetUniform(const std::string& name, const Color& value)
+	{
+		_uniforms.insert_or_assign(name, value);
+	}
+
 	void Material::SetUniform(const std::string& name, const Pointer<Texture2D>& value)
 	{
 		_uniforms.insert_or_assign(name, value);
