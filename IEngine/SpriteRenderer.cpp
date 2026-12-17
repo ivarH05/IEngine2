@@ -14,6 +14,7 @@ namespace IEngine
 
 		_material->SetUniform("materialData.albedo", Color::White());
 		_material->SetDepthWriteEnabled(false);
+		_material->SetDepthTestEnabled(false);
 		_material->SetTransparency(true);
 		_meshRenderer->SetMaterial(_material);
 	}

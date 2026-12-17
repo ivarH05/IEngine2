@@ -23,7 +23,9 @@ int main()
 	Pointer<Mesh> mesh = Mesh::Cube();
 
 	Pointer<Material> material = new Material();
-	material->SetUniform("materialData.albedo", Vector3(0.9f, 0.9f, 0.9f));
+	material->SetUniform("materialData.baseColor", new Texture2D("Engine/Rendering/Sprites/Circle.png"));
+	material->SetTransparency(true);
+	material->SetUniform("materialData.albedo", Color::White());
 	material->SetUniform("materialData.smoothness", 0.1f);
 	material->SetUniform("materialData.metallic", 0.0f);
 
@@ -41,6 +43,12 @@ int main()
 	object1->transform->SetLocalEulerAngles(Vector3(0.0f, 90.0f, 0.0f));
 	object1->transform->SetLocalPosition(Vector3(0.0f, 0.5f, 0.0f));
 	object1->transform->SetLocalScale(Vector3(0.5f, 0.5f, 0.5f));
+
+	Pointer<GameObject> object2 = new GameObject();
+	object2->AddComponent<MeshRenderer>();
+	object2->GetComponent<MeshRenderer>()->SetMaterial(material.Get());
+	object2->GetComponent<MeshRenderer>()->SetMesh(mesh);
+	object2->transform->name = "Object 2";
 
 	Pointer<GameObject> camera = new GameObject();
 	camera->AddComponent<Camera>();

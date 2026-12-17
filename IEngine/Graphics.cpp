@@ -233,7 +233,11 @@ namespace IEngine
 		if (material->IsTransparent())
 		{
 			const Vector3 worldPosition(transform.m03, transform.m13, transform.m23);
-			const float cameraDepth = (_viewMatrix * worldPosition).z;
+
+			float cameraDepth = 0;
+			if(material->_depthTestEnabled)
+				cameraDepth = (_viewMatrix * worldPosition).z;
+
 			_transparentDraws.push_back({ mesh, material, transform, cameraDepth });
 			return;
 		}
