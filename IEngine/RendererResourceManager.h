@@ -2,7 +2,9 @@
 #include <glad/glad.h>
 #include <array>
 #include <cstddef>
+#include <string>
 #include <unordered_map>
+#include <vector>
 #include "Pointer.h"
 
 namespace IEngine
@@ -29,7 +31,14 @@ namespace IEngine
 
 		struct MaterialResources
 		{
+			struct SamplerUniform
+			{
+				std::string name;
+				GLint location = -1;
+			};
+
 			GLuint shaderProgram = 0;
+			std::vector<SamplerUniform> sampler2DUniforms;
 			GLint transformLocation = -1;
 			GLint modelLocation = -1;
 			GLint viewLocation = -1;

@@ -180,6 +180,33 @@ namespace IEngine
 		resources.worldAmbientLightLocation = glGetUniformLocation(resources.shaderProgram, "worldData.ambientLight");
 		resources.pointLightCountLocation = glGetUniformLocation(resources.shaderProgram, "pointLightCount");
 		resources.worldPointLightCountLocation = glGetUniformLocation(resources.shaderProgram, "worldData.pointLightCount");
+		GLint activeUniformCount = 0;
+		GLint maxUniformNameLength = 0;
+		glGetProgramiv(resources.shaderProgram, GL_ACTIVE_UNIFORMS, &activeUniformCount);
+		glGetProgramiv(resources.shaderProgram, GL_ACTIVE_UNIFORM_MAX_LENGTH, &maxUniformNameLength);
+		std::vector<GLchar> uniformName(static_cast<std::size_t>(maxUniformNameLength));
+		for (GLint index = 0; index < activeUniformCount; ++index)
+		{
+			GLsizei nameLength = 0;
+			GLint arraySize = 0;
+			GLenum type = 0;
+			glGetActiveUniform(resources.shaderProgram, static_cast<GLuint>(index), maxUniformNameLength,
+				&nameLength, &arraySize, &type, uniformName.data());
+			if (type != GL_SAMPLER_2D)
+				continue;
+
+			const std::string baseName(uniformName.data(), static_cast<std::size_t>(nameLength));
+			const std::size_t arrayIndex = baseName.find("[0]");
+			for (GLint element = 0; element < arraySize; ++element)
+			{
+				std::string name = baseName;
+				if (arrayIndex != std::string::npos)
+					name.replace(arrayIndex, 3, "[" + std::to_string(element) + "]");
+				const GLint location = glGetUniformLocation(resources.shaderProgram, name.c_str());
+				if (location >= 0)
+					resources.sampler2DUniforms.push_back({ std::move(name), location });
+			}
+		}
 		for (GLsizei i = 0; i < MaxPointLights; ++i)
 		{
 			std::string prefix = "pointLights[" + std::to_string(i) + "].";

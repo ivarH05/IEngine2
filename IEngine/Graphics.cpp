@@ -185,6 +185,22 @@ namespace IEngine
 		GLint maxTextureUnits = 0;
 		glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxTextureUnits);
 		GLint nextTextureUnit = 0;
+		const auto& samplerUniforms = _rendererResources.GetMaterialResources(material).sampler2DUniforms;
+		const bool hasUnassignedSampler = std::any_of(samplerUniforms.begin(), samplerUniforms.end(), [&material](const auto& sampler)
+		{
+			return material->_uniforms.find(sampler.name) == material->_uniforms.end();
+		});
+		if (hasUnassignedSampler && maxTextureUnits > 0)
+		{
+			glActiveTexture(GL_TEXTURE0);
+			glBindTexture(GL_TEXTURE_2D, _rendererResources.GetTexture(Pointer<Texture2D>{}));
+			for (const auto& sampler : samplerUniforms)
+			{
+				if (material->_uniforms.find(sampler.name) == material->_uniforms.end())
+					glUniform1i(sampler.location, 0);
+			}
+			nextTextureUnit = 1;
+		}
 		for (const auto& [name, value] : material->_uniforms)
 		{
 			GLint location = glGetUniformLocation(shaderProgram, name.c_str());
