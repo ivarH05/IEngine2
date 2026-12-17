@@ -26,8 +26,8 @@ out vec4 FragColor;
 
 vec4 GetAlbedo()
 {
-	vec3 baseColor = texture(materialData.baseColor, meshData.uv).rgb;
-	return materialData.albedo * vec4(baseColor, 1.0);
+	vec4 baseColor = texture(materialData.baseColor, meshData.uv);
+	return materialData.albedo * baseColor;
 }
 
 void main()

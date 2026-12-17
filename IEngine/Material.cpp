@@ -64,6 +64,16 @@ namespace IEngine
 		_depthWriteEnabled = enabled;
 	}
 
+	void Material::SetTransparency(bool transparent)
+	{
+		_transparent = transparent;
+	}
+
+	bool Material::IsTransparent() const
+	{
+		return _transparent;
+	}
+
 	void Material::OnDestroy()
 	{
 		Graphics::ReleaseMaterial(this);

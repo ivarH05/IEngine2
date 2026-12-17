@@ -36,6 +36,7 @@ namespace IEngine
         bool _depthTestEnabled = true;
         DepthFunction _depthFunction = DepthFunction::Less;
         bool _depthWriteEnabled = true;
+        bool _transparent = false;
 
         friend class Graphics;
 
@@ -53,6 +54,8 @@ namespace IEngine
         void SetDepthTestEnabled(bool enabled);
         void SetDepthFunction(DepthFunction function);
         void SetDepthWriteEnabled(bool enabled);
+        void SetTransparency(bool transparent);
+        bool IsTransparent() const;
         virtual void OnDestroy() override;
     };
 }

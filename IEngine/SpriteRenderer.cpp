@@ -13,6 +13,8 @@ namespace IEngine
 			"Engine/Rendering/Shaders/SpriteFragmentShader.glsl");
 
 		_material->SetUniform("materialData.albedo", Color::White());
+		_material->SetDepthWriteEnabled(false);
+		_material->SetTransparency(true);
 		_meshRenderer->SetMaterial(_material);
 	}
 
@@ -51,7 +53,7 @@ namespace IEngine
 	void SpriteRenderer::SetColor(Color color)
 	{
 		_color = color;
-		_material->SetUniform("materialData.baseColor", _color);
+		_material->SetUniform("materialData.albedo", _color);
 	}
 
 	void SpriteRenderer::SetAlpha(float a)

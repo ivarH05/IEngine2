@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <iostream>
 #include <type_traits>
+#include <vector>
 #include "Material.h"
 #include "Matrix4x4.h"
 #include "Mesh.h"
@@ -21,6 +22,54 @@ namespace IEngine
 		Matrix4x4 _projectionMatrix = Matrix4x4::Identity();
 		Color _ambientLight = Color::Black();
 		RendererResourceManager _rendererResources;
+		struct TransparentDraw
+		{
+			Pointer<Mesh> mesh;
+			Pointer<Material> material;
+			Matrix4x4 transform;
+			float cameraDepth;
+		};
+		std::vector<TransparentDraw> _transparentDraws;
+
+		void QuickSortTransparentDraws(std::vector<TransparentDraw>& draws,
+			std::vector<TransparentDraw>::difference_type low,
+			std::vector<TransparentDraw>::difference_type high)
+		{
+			while (low < high)
+			{
+				auto left = low;
+				auto right = high;
+				const float pivot = draws[low + (high - low) / 2].cameraDepth;
+
+				while (left <= right)
+				{
+					while (left <= right && draws[left].cameraDepth < pivot)
+						++left;
+					while (left <= right && draws[right].cameraDepth > pivot)
+						--right;
+
+					if (left <= right)
+					{
+						std::swap(draws[left], draws[right]);
+						++left;
+						--right;
+					}
+				}
+
+				if (right - low < high - left)
+				{
+					if (low < right)
+						QuickSortTransparentDraws(draws, low, right);
+					low = left;
+				}
+				else
+				{
+					if (left < high)
+						QuickSortTransparentDraws(draws, left, high);
+					high = right;
+				}
+			}
+		}
 
 		void PushMatrix(GLint location, const Matrix4x4& matrix)
 		{
@@ -119,6 +168,8 @@ namespace IEngine
 		}
 
 		glViewport(0, 0, width, height);
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 		return true;
 	}
 
@@ -144,6 +195,7 @@ namespace IEngine
 
 	void Graphics::BeginFrame(double depth)
 	{
+		_transparentDraws.clear();
 		_viewMatrix = Camera::GetViewMatrix();
 		_projectionMatrix = Camera::GetProjectionMatrix();
 
@@ -153,10 +205,24 @@ namespace IEngine
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	}
 
+	void Graphics::DepthSort()
+	{
+		if (_transparentDraws.size() > 1)
+			QuickSortTransparentDraws(_transparentDraws, 0, static_cast<std::vector<TransparentDraw>::difference_type>(_transparentDraws.size() - 1));
+	}
+
 	void Graphics::EndFrame()
 	{
 		if (_window != nullptr)
+		{
+			DepthSort();
+
+			for (const TransparentDraw& draw : _transparentDraws)
+				RenderMeshImmediately(draw.mesh, draw.material, draw.transform);
+
+			_transparentDraws.clear();
 			glfwSwapBuffers(_window);
+		}
 	}
 
 	void Graphics::RenderMesh(const Pointer<Mesh> mesh, const Pointer<Material> material, const Matrix4x4& transform)
@@ -164,6 +230,19 @@ namespace IEngine
 		if (_window == nullptr)
 			return;
 
+		if (material->IsTransparent())
+		{
+			const Vector3 worldPosition(transform.m03, transform.m13, transform.m23);
+			const float cameraDepth = (_viewMatrix * worldPosition).z;
+			_transparentDraws.push_back({ mesh, material, transform, cameraDepth });
+			return;
+		}
+
+		RenderMeshImmediately(mesh, material, transform);
+	}
+
+	void Graphics::RenderMeshImmediately(const Pointer<Mesh>& mesh, const Pointer<Material>& material, const Matrix4x4& transform)
+	{
 		RendererResourceManager::MaterialResources& materialData = _rendererResources.GetMaterialResources(material);
 		if (materialData.shaderProgram == 0)
 			return;
