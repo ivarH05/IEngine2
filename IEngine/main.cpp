@@ -7,6 +7,7 @@
 #include "SpriteRenderer.h"
 #include "Pointer.h"
 #include "MonoBehaviourManager.h"
+#include "ObjectManager.h"
 #include "Time.h"
 #include "Camera.h"
 #include "PointLight.h"
@@ -72,7 +73,6 @@ int main()
 	camera->AddComponent<Camera>();
 	camera->transform->SetPosition(Vector3(0, 0, 5));
 
-
 	Pointer<GameObject> light = new GameObject();
 	light->AddComponent<PointLight>();
 	light->GetComponent<PointLight>()->SetBrightness(2.5f);
@@ -137,6 +137,8 @@ int main()
 		object->transform->SetLossyScale(scale);
 
 		object3->transform->SetPosition(Vector3(Input::GetMousePosition().x, Input::GetMousePosition().y, 0));
+
+		ObjectManager::ProcessDestructionQueue();
 	}
 
 	Graphics::Shutdown();

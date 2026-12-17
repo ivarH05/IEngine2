@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include "Pointer.h"
 
 namespace IEngine
 {
@@ -8,5 +9,7 @@ namespace IEngine
     {
     public:
         static std::size_t GenerateGUID();
+        static void Destroy(Pointer<Object> object);
+        static void ProcessDestructionQueue();
     };
 }

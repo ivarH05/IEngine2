@@ -17,6 +17,7 @@ namespace IEngine
 	{
 	public:
 		GameObject();
+		void OnDestroy() override;
 		static Pointer<GameObject> Create2D();
 
 		template <typename T>

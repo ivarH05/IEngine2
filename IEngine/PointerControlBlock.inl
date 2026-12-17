@@ -17,7 +17,21 @@ namespace IEngine
 	PointerControlBlock<T>::~PointerControlBlock()
 	{
 		if (_target != nullptr)
-			delete _target;
+			Destroy();
+	}
+
+	template <typename T>
+	void PointerControlBlock<T>::Destroy()
+	{
+		if (_target == nullptr || _isDestroying)
+			return;
+
+		_isDestroying = true;
+		T* target = _target;
+		target->InvokeOnDestroy();
+		_target = nullptr;
+		delete target;
+		_isDestroying = false;
 	}
 
 	template <typename T>
@@ -38,9 +52,13 @@ namespace IEngine
 	{
 		_linkCount--;
 
-		if (_linkCount > 0)
+		if (_linkCount > 0 || _isDestroying)
 			return;
 
-		delete this;
+		if (_target != nullptr)
+			Destroy();
+
+		if (_linkCount <= 0)
+			delete this;
 	}
 }
