@@ -16,12 +16,16 @@ namespace IEngine
 		PointerControlBlock(T* object);
 		~PointerControlBlock();
 
+		void Destroy();
 		void Disassemble();
 		void AddLink();
 		void RemoveLink();
 
 		T* _target = nullptr;
 		int _linkCount = 0;
+
+	private:
+		bool _isDestroying = false;
 	};
 }
 
