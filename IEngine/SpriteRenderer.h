@@ -18,6 +18,7 @@ namespace IEngine
     public:
         void SetSprite(std::string texturePath);
         void SetSprite(Pointer<Sprite> sprite);
+        Color GetColor() const;
         void SetColor(Vector3 vector);
         void SetColor(Vector4 vector);
         void SetColor(float r, float g, float b);

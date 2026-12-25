@@ -223,6 +223,18 @@ namespace IEngine
 		return _controlBlock->_target;
 	}
 
+	template <typename T>
+	template <typename U>
+		requires (std::derived_from<U, T> || std::derived_from<T, U>) && (!std::is_const_v<U>)
+	Pointer<U> Pointer<T>::As() const
+	{
+		if (!TargetExists())
+			return nullptr;
+
+		U* target = dynamic_cast<U*>(_controlBlock->_target);
+		return target != nullptr ? Pointer<U>(target) : nullptr;
+	}
+
 	template<typename T>
 	inline bool Pointer<T>::ControlBlockExists() const
 	{

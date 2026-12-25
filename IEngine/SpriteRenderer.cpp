@@ -31,6 +31,11 @@ namespace IEngine
 		_material->SetUniform("materialData.baseColor", sprite.Get());
 	}
 
+	Color SpriteRenderer::GetColor() const
+	{
+		return _color;
+	}
+
 	void SpriteRenderer::SetColor(Vector3 vector)
 	{
 		SetColor(Color(vector));

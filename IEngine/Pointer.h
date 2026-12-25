@@ -1,4 +1,5 @@
 #pragma once
+#include <concepts>
 #include <type_traits>
 #include <string>
 #include "Object.h"
@@ -42,6 +43,10 @@ namespace IEngine
 
 		T* operator->() const;
 		inline T* Get() const;
+
+		template <typename U>
+			requires (std::derived_from<U, T> || std::derived_from<T, U>) && (!std::is_const_v<U>)
+		Pointer<U> As() const;
 
 		bool operator==(const Pointer<T>& other) const noexcept;
 		bool operator!=(const Pointer<T>& other) const noexcept;

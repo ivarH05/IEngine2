@@ -12,6 +12,8 @@
 #include "Camera.h"
 #include "PointLight.h"
 #include "Texture2D.h"
+#include "Button.h"
+#include "UIEventSystem.h"
 #include <iostream>
 
 using namespace IEngine;
@@ -68,6 +70,7 @@ int main()
 	Pointer<GameObject> object3 = GameObject::Create2D();
 	object3->AddComponent<SpriteRenderer>();
 	object3->GetComponent<SpriteRenderer>()->SetSprite("Engine/Rendering/Sprites/Circle.png");
+	object3->AddComponent<Button>();
 
 	Pointer<GameObject> camera = new GameObject();
 	camera->AddComponent<Camera>();
@@ -95,6 +98,7 @@ int main()
 		Input::Tick();
 
 		MonoBehaviourManager::UpdateComponents();
+		UIEventSystem::Tick();
 		MonoBehaviourManager::LateUpdateComponents();
 		/// TODO: Implemend a FixedUpdate cycle
 		MonoBehaviourManager::FixedUpdateComponents();
@@ -135,8 +139,6 @@ int main()
 		object->transform->SetPosition(pos);
 		object->transform->SetLocalEulerAngles(rot);
 		object->transform->SetLossyScale(scale);
-
-		object3->transform->SetPosition(Vector3(Input::GetMousePosition().x, Input::GetMousePosition().y, 0));
 
 		ObjectManager::ProcessDestructionQueue();
 	}
