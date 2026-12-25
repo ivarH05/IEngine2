@@ -112,6 +112,8 @@
     <ClCompile Include="Button.cpp">
       <Filter>UI\Elements</Filter>
     </ClCompile>
+    <ClCompile Include="TextArea.cpp" />
+    <ClCompile Include="Font.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Vector3.h">
@@ -225,6 +227,8 @@
     <ClInclude Include="Button.h">
       <Filter>UI\Elements</Filter>
     </ClInclude>
+    <ClInclude Include="TextArea.h" />
+    <ClInclude Include="Font.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Core">

@@ -15,6 +15,7 @@
 #include "Button.h"
 #include "UIEventSystem.h"
 #include <iostream>
+#include "TextArea.h"
 
 using namespace IEngine;
 
@@ -49,6 +50,12 @@ int main()
 	object->GetComponent<MeshRenderer>()->SetMaterial(material1.Get());
 	object->GetComponent<MeshRenderer>()->SetMesh(mesh);
 	object->transform->name = "Object 0";
+
+	Pointer<GameObject> textArea = GameObject::Create2D();
+	textArea->transform->SetPosition(Vector3(160, 685, 0));
+	Pointer<TextArea> text = textArea->AddComponent<TextArea>();
+	text->GetRectTransform()->SetSize(Vector2(300, 50));
+	text->SetFontSize(10);
 
 	Pointer<GameObject> object1 = new GameObject();
 	object1->AddComponent<MeshRenderer>();
@@ -139,6 +146,9 @@ int main()
 		object->transform->SetPosition(pos);
 		object->transform->SetLocalEulerAngles(rot);
 		object->transform->SetLossyScale(scale);
+
+		int fps = (int)(1.0f / Time::GetDeltaTime());
+		text->SetText("FPS: " + std::to_string(fps));
 
 		ObjectManager::ProcessDestructionQueue();
 	}
