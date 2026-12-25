@@ -4,6 +4,7 @@
 #include <iostream>
 #include <limits>
 #include <objbase.h>
+#include <stdexcept>
 #include <utility>
 #include <wincodec.h>
 #include <wrl/client.h>
@@ -45,6 +46,15 @@ namespace IEngine
 		Load(texturePath);
 	}
 
+	Texture2D::Texture2D(std::uint32_t width, std::uint32_t height, const std::vector<std::uint8_t>& pixels)
+	{
+		const std::uint64_t pixelCount = static_cast<std::uint64_t>(width) * height;
+		if (width == 0 || height == 0 || pixels.size() % 4 != 0 || pixels.size() / 4 != pixelCount)
+			throw std::invalid_argument("Invalid RGBA texture dimensions or pixel data");
+		_width = width;
+		_height = height;
+		_pixelData = pixels;
+	}
 
 	// Full disclosure, this method has been written by Chat GPT. 
 	// It was recommended to use https://github.com/nothings/stb, but I

@@ -21,11 +21,12 @@ namespace IEngine
         std::vector<std::uint8_t> _pixelData;
 
 	public:
-        Texture2D(std::string texturePath = "Engine/Rendering/Textures/Checker.png");
+		Texture2D(std::string texturePath = "Engine/Rendering/Textures/Checker.png");
+		Texture2D(std::uint32_t width, std::uint32_t height, const std::vector<std::uint8_t>& pixels);
 
-        bool Load(std::string texturePath);
-        bool IsLoaded() const;
-        std::uint32_t GetWidth() const;
+		bool Load(std::string texturePath);
+		bool IsLoaded() const;
+		std::uint32_t GetWidth() const;
         std::uint32_t GetHeight() const;
         TexturePixelFormat GetPixelFormat() const;
         const std::vector<std::uint8_t>& GetPixelData() const;
