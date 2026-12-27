@@ -16,6 +16,8 @@
 #include "UIEventSystem.h"
 #include <iostream>
 #include "TextArea.h"
+#include "SampleCameraMover.h"
+#include "SampleFPSCounter.h"
 
 using namespace IEngine;
 
@@ -56,6 +58,7 @@ int main()
 	Pointer<TextArea> text = textArea->AddComponent<TextArea>();
 	text->GetRectTransform()->SetSize(Vector2(300, 50));
 	text->SetFontSize(10);
+	textArea->AddComponent<SampleFPSCounter>();
 
 	Pointer<GameObject> object1 = new GameObject();
 	object1->AddComponent<MeshRenderer>();
@@ -82,6 +85,7 @@ int main()
 	Pointer<GameObject> camera = new GameObject();
 	camera->AddComponent<Camera>();
 	camera->transform->SetPosition(Vector3(0, 0, 5));
+	camera->AddComponent<SampleCameraMover>();
 
 	Pointer<GameObject> light = new GameObject();
 	light->AddComponent<PointLight>();
@@ -113,42 +117,6 @@ int main()
 		Graphics::BeginFrame();
 		MonoBehaviourManager::RenderComponents();
 		Graphics::EndFrame();
-
-		float moveSpeed = Time::GetDeltaTime();
-		float scaleSpeed = Time::GetDeltaTime();
-		float rotSpeed = Time::GetDeltaTime() * 100;
-
-		Vector3 pos = object->transform->GetPosition();
-		Vector3 scale = object->transform->GetLossyScale();
-
-		if (Input::GetKey(KeyCode::W)) pos.y += moveSpeed;
-		if (Input::GetKey(KeyCode::S)) pos.y -= moveSpeed;
-		if (Input::GetKey(KeyCode::A)) pos.x -= moveSpeed;
-		if (Input::GetKey(KeyCode::D)) pos.x += moveSpeed;
-
-		if (Input::GetKey(KeyCode::Z)) pos.z -= moveSpeed;
-		if (Input::GetKey(KeyCode::X)) pos.z += moveSpeed;
-
-		if (Input::GetKey(KeyCode::Right)) scale.x += scaleSpeed;
-		if (Input::GetKey(KeyCode::Left)) scale.x -= scaleSpeed;
-		if (Input::GetKey(KeyCode::Up)) scale.y += scaleSpeed;
-		if (Input::GetKey(KeyCode::Down)) scale.y -= scaleSpeed;
-		if (Input::GetKey(KeyCode::Period)) scale.z += scaleSpeed;
-		if (Input::GetKey(KeyCode::Comma)) scale.z -= scaleSpeed;
-
-		if (Input::GetKey(KeyCode::Q)) rot.y += rotSpeed;
-		if (Input::GetKey(KeyCode::E)) rot.y -= rotSpeed;
-		if (Input::GetKey(KeyCode::I)) rot.x += rotSpeed;
-		if (Input::GetKey(KeyCode::K)) rot.x -= rotSpeed;
-		if (Input::GetKey(KeyCode::J)) rot.z += rotSpeed;
-		if (Input::GetKey(KeyCode::L)) rot.z -= rotSpeed;
-
-		object->transform->SetPosition(pos);
-		object->transform->SetLocalEulerAngles(rot);
-		object->transform->SetLossyScale(scale);
-
-		int fps = (int)(1.0f / Time::GetDeltaTime());
-		text->SetText("FPS: " + std::to_string(fps));
 
 		ObjectManager::ProcessDestructionQueue();
 	}

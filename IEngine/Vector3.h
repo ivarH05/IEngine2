@@ -22,6 +22,13 @@ namespace IEngine
 		static Vector3 Zero();
 		static Vector3 One();
 
+		static Vector3 Forwards();
+		static Vector3 Backwards();
+		static Vector3 Right();
+		static Vector3 Left();
+		static Vector3 Up();
+		static Vector3 Down();
+
 		constexpr Vector3 operator+(const Vector3& other) const;
 		constexpr Vector3 operator-(const Vector3& other) const;
 		constexpr Vector3 operator*(float scalar) const;

@@ -162,6 +162,8 @@ opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClCompile Include="Rect.cpp" />
     <ClCompile Include="RectTransform.cpp" />
     <ClCompile Include="RendererResourceManager.cpp" />
+    <ClCompile Include="SampleCameraMover.cpp" />
+    <ClCompile Include="SampleFPSCounter.cpp" />
     <ClCompile Include="Sprite.cpp" />
     <ClCompile Include="SpriteRenderer.cpp" />
     <ClCompile Include="TextArea.cpp" />
@@ -203,6 +205,8 @@ opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClInclude Include="Rect.h" />
     <ClInclude Include="RectTransform.h" />
     <ClInclude Include="RendererResourceManager.h" />
+    <ClInclude Include="SampleCameraMover.h" />
+    <ClInclude Include="SampleFPSCounter.h" />
     <ClInclude Include="Sprite.h" />
     <ClInclude Include="SpriteRenderer.h" />
     <ClInclude Include="TextArea.h" />
