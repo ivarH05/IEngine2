@@ -112,8 +112,18 @@
     <ClCompile Include="Button.cpp">
       <Filter>UI\Elements</Filter>
     </ClCompile>
-    <ClCompile Include="TextArea.cpp" />
-    <ClCompile Include="Font.cpp" />
+    <ClCompile Include="SampleCameraMover.cpp">
+      <Filter>Sample\Components</Filter>
+    </ClCompile>
+    <ClCompile Include="TextArea.cpp">
+      <Filter>UI\Elements</Filter>
+    </ClCompile>
+    <ClCompile Include="Font.cpp">
+      <Filter>UI\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="SampleFPSCounter.cpp">
+      <Filter>Sample\Components</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Vector3.h">
@@ -227,8 +237,18 @@
     <ClInclude Include="Button.h">
       <Filter>UI\Elements</Filter>
     </ClInclude>
-    <ClInclude Include="TextArea.h" />
-    <ClInclude Include="Font.h" />
+    <ClInclude Include="SampleCameraMover.h">
+      <Filter>Sample\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="TextArea.h">
+      <Filter>UI\Elements</Filter>
+    </ClInclude>
+    <ClInclude Include="Font.h">
+      <Filter>UI\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="SampleFPSCounter.h">
+      <Filter>Sample\Components</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Core">
@@ -290,6 +310,12 @@
     </Filter>
     <Filter Include="UI\Elements">
       <UniqueIdentifier>{5a04d11e-80e5-48bc-a228-9eafe97e3345}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sample">
+      <UniqueIdentifier>{fe5d7305-8bb3-4037-a85e-b3766227b87f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sample\Components">
+      <UniqueIdentifier>{2774c2c9-424b-4b23-b319-67cc7b4cdd15}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>

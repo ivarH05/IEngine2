@@ -14,6 +14,36 @@ namespace IEngine
 		return Vector3(0, 0, 0);
 	}
 
+	Vector3 Vector3::Forwards()
+	{
+		return Vector3(0, 0, -1);
+	}
+
+	Vector3 Vector3::Backwards()
+	{
+		return Vector3(0, 0, 1);
+	}
+
+	Vector3 Vector3::Right()
+	{
+		return Vector3(1, 0, 0);
+	}
+
+	Vector3 Vector3::Left()
+	{
+		return Vector3(-1, 0, 0);
+	}
+
+	Vector3 Vector3::Up()
+	{
+		return Vector3(0, 1, 0);
+	}
+
+	Vector3 Vector3::Down()
+	{
+		return Vector3(0, -1, 0);
+	}
+
 	constexpr Vector3 Vector3::operator+(const Vector3& other) const
 	{
 		return Vector3(x + other.x, y + other.y, z + other.z);

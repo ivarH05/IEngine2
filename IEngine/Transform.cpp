@@ -156,6 +156,51 @@ namespace IEngine
 		_rotation = value;
 	}
 
+	Vector3 Transform::Forwards()
+	{
+		const Quaternion q = GetRotation();
+		return Vector3(
+			-2.0f * (q.x * q.z + q.w * q.y),
+			-2.0f * (q.y * q.z - q.w * q.x),
+			-1.0f + 2.0f * (q.x * q.x + q.y * q.y));
+	}
+
+	Vector3 Transform::Backwards()
+	{
+		const Vector3 forward = Forwards();
+		return Vector3(-forward.x, -forward.y, -forward.z);
+	}
+
+	Vector3 Transform::Right()
+	{
+		const Quaternion q = GetRotation();
+		return Vector3(
+			1.0f - 2.0f * (q.y * q.y + q.z * q.z),
+			2.0f * (q.x * q.y + q.w * q.z),
+			2.0f * (q.x * q.z - q.w * q.y));
+	}
+
+	Vector3 Transform::Left()
+	{
+		const Vector3 right = Right();
+		return Vector3(-right.x, -right.y, -right.z);
+	}
+
+	Vector3 Transform::Up()
+	{
+		const Quaternion q = GetRotation();
+		return Vector3(
+			2.0f * (q.x * q.y - q.w * q.z),
+			1.0f - 2.0f * (q.x * q.x + q.z * q.z),
+			2.0f * (q.y * q.z + q.w * q.x));
+	}
+
+	Vector3 Transform::Down()
+	{
+		const Vector3 up = Up();
+		return Vector3(-up.x, -up.y, -up.z);
+	}
+
 	Quaternion Transform::GetLocalRotation()
 	{
 		if (!_localRotationDirty)

@@ -44,6 +44,13 @@ namespace IEngine
 		virtual Matrix4x4 GetLocalMatrix();
 		virtual Matrix4x4 GetRenderMatrix();
 
+		Vector3 Forwards();
+		Vector3 Backwards();
+		Vector3 Right();
+		Vector3 Left();
+		Vector3 Up();
+		Vector3 Down();
+
 		Pointer<Transform> GetParent() const;
 		void SetParent(const Pointer<Transform> value);
 
