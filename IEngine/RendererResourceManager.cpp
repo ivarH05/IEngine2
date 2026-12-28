@@ -179,8 +179,8 @@ namespace IEngine
 		resources.screenLocation = glGetUniformLocation(resources.shaderProgram, "screenMatrix");
 		resources.worldCameraPositionLocation = glGetUniformLocation(resources.shaderProgram, "worldData.cameraPosition");
 		resources.worldAmbientLightLocation = glGetUniformLocation(resources.shaderProgram, "worldData.ambientLight");
-		resources.pointLightCountLocation = glGetUniformLocation(resources.shaderProgram, "pointLightCount");
-		resources.worldPointLightCountLocation = glGetUniformLocation(resources.shaderProgram, "worldData.pointLightCount");
+		resources.lightSourceCountLocation = glGetUniformLocation(resources.shaderProgram, "lightSourceCount");
+		resources.worldLightSourceCountLocation = glGetUniformLocation(resources.shaderProgram, "worldData.lightSourceCount");
 		GLint activeUniformCount = 0;
 		GLint maxUniformNameLength = 0;
 		glGetProgramiv(resources.shaderProgram, GL_ACTIVE_UNIFORMS, &activeUniformCount);
@@ -208,17 +208,21 @@ namespace IEngine
 					resources.sampler2DUniforms.push_back({ std::move(name), location });
 			}
 		}
-		for (GLsizei i = 0; i < MaxPointLights; ++i)
+		for (GLsizei i = 0; i < MaxLightSources; ++i)
 		{
-			std::string prefix = "pointLights[" + std::to_string(i) + "].";
-			resources.pointLightPositionLocations[i] = glGetUniformLocation(resources.shaderProgram, (prefix + "position").c_str());
-			resources.pointLightColorLocations[i] = glGetUniformLocation(resources.shaderProgram, (prefix + "color").c_str());
-			resources.pointLightBrightnessLocations[i] = glGetUniformLocation(resources.shaderProgram, (prefix + "brightness").c_str());
+			std::string prefix = "lightSources[" + std::to_string(i) + "].";
+			resources.lightSourcePositionLocations[i] = glGetUniformLocation(resources.shaderProgram, (prefix + "position").c_str());
+			resources.lightSourceDirectionLocations[i] = glGetUniformLocation(resources.shaderProgram, (prefix + "direction").c_str());
+			resources.lightSourceColorLocations[i] = glGetUniformLocation(resources.shaderProgram, (prefix + "color").c_str());
+			resources.lightSourceBrightnessLocations[i] = glGetUniformLocation(resources.shaderProgram, (prefix + "brightness").c_str());
+			resources.lightSourceTypeLocations[i] = glGetUniformLocation(resources.shaderProgram, (prefix + "type").c_str());
 
-			std::string worldPrefix = "worldData.pointLights[" + std::to_string(i) + "].";
-			resources.worldPointLightPositionLocations[i] = glGetUniformLocation(resources.shaderProgram, (worldPrefix + "position").c_str());
-			resources.worldPointLightColorLocations[i] = glGetUniformLocation(resources.shaderProgram, (worldPrefix + "color").c_str());
-			resources.worldPointLightBrightnessLocations[i] = glGetUniformLocation(resources.shaderProgram, (worldPrefix + "brightness").c_str());
+			std::string worldPrefix = "worldData.lightSources[" + std::to_string(i) + "].";
+			resources.worldLightSourcePositionLocations[i] = glGetUniformLocation(resources.shaderProgram, (worldPrefix + "position").c_str());
+			resources.worldLightSourceDirectionLocations[i] = glGetUniformLocation(resources.shaderProgram, (worldPrefix + "direction").c_str());
+			resources.worldLightSourceColorLocations[i] = glGetUniformLocation(resources.shaderProgram, (worldPrefix + "color").c_str());
+			resources.worldLightSourceBrightnessLocations[i] = glGetUniformLocation(resources.shaderProgram, (worldPrefix + "brightness").c_str());
+			resources.worldLightSourceTypeLocations[i] = glGetUniformLocation(resources.shaderProgram, (worldPrefix + "type").c_str());
 		}
 
 		return iterator->second;

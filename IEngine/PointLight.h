@@ -1,14 +1,12 @@
-#include "MonoBehaviour.h"
-#include "Color.h"
-#include <vector>
+#pragma once
+#include "Light.h"
 
 namespace IEngine
 {
-	class PointLight : public MonoBehaviour<PointLight>
+	class PointLight : public Light
 	{
 	public:
-		PointLight();
-		~PointLight();
+		LightSourceData GetLightSourceData() const override;
 
 		float GetBrightness() const;
 		void SetBrightness(float value);

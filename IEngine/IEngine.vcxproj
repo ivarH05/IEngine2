@@ -138,6 +138,7 @@ opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClCompile Include="Camera.cpp" />
     <ClCompile Include="Color.cpp" />
     <ClCompile Include="Component.cpp" />
+    <ClCompile Include="DirectionalLight.cpp" />
     <ClCompile Include="External\glad\src\glad.c" />
     <ClCompile Include="FileManager.cpp" />
     <ClCompile Include="Font.cpp" />
@@ -145,6 +146,7 @@ opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClCompile Include="Graphics.cpp" />
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="KeyCode.h" />
+    <ClCompile Include="Light.cpp" />
     <ClCompile Include="Lighting.cpp" />
     <ClCompile Include="LightSourceData.cpp" />
     <ClCompile Include="main.cpp" />
@@ -181,11 +183,13 @@ opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClInclude Include="Camera.h" />
     <ClInclude Include="Color.h" />
     <ClInclude Include="Component.h" />
+    <ClInclude Include="DirectionalLight.h" />
     <ClInclude Include="Event.h" />
     <ClInclude Include="FileManager.h" />
     <ClInclude Include="Font.h" />
     <ClInclude Include="Graphics.h" />
     <ClInclude Include="Input.h" />
+    <ClInclude Include="Light.h" />
     <ClInclude Include="Lighting.h" />
     <ClInclude Include="LightSourceData.h" />
     <ClInclude Include="Material.h" />

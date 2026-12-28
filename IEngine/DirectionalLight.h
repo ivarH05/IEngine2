@@ -1,0 +1,20 @@
+#pragma once
+#include "Light.h"
+
+namespace IEngine
+{
+	class DirectionalLight : public Light
+	{
+	public:
+		LightSourceData GetLightSourceData() const override;
+
+		float GetBrightness() const;
+		void SetBrightness(float value);
+		Color GetColor() const;
+		void SetColor(const Color& value);
+
+	private:
+		float _brightness = 1.0f;
+		Color _color = Color::White();
+	};
+}

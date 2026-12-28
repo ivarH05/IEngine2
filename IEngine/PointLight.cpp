@@ -1,16 +1,15 @@
 #include "PointLight.h"
-#include "Lighting.h"
+#include "Transform.h"
 
 namespace IEngine
 {
-	PointLight::PointLight()
+	LightSourceData PointLight::GetLightSourceData() const
 	{
-		Lighting::RegisterLight(this);
-	}
-
-	PointLight::~PointLight()
-	{
-		Lighting::UnregisterLight(this);
+		LightSourceData data(LightSourceType::PointLight);
+		data.position = transform->GetPosition();
+		data.color = _color;
+		data.brightness = _brightness;
+		return data;
 	}
 
 	float PointLight::GetBrightness() const

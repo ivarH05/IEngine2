@@ -1,11 +1,15 @@
 #version 330 core
-const int MAX_POINT_LIGHTS = 16;
+const int MAX_LIGHT_SOURCES = 16;
+const int LIGHT_TYPE_POINT = 0;
+const int LIGHT_TYPE_DIRECTIONAL = 1;
 
 struct LightSourceData
 {
 	vec3 position;
+	vec3 direction;
 	vec3 color;
 	float brightness;
+	int type;
 };
 
 struct MeshData
@@ -32,8 +36,8 @@ struct WorldData
 {
 	vec3 ambientLight;
 	vec3 cameraPosition;
-	LightSourceData pointLights[MAX_POINT_LIGHTS];
-	int pointLightCount;
+	LightSourceData lightSources[MAX_LIGHT_SOURCES];
+	int lightSourceCount;
 };
 
 
@@ -50,17 +54,12 @@ vec4 GetAlbedo()
 	return materialData.albedo * baseColor;
 }
 
-vec3 GetLighting(LightSourceData light)
+vec3 GetLighting(LightSourceData light, vec3 lightDirection, float attenuation)
 {
 	vec3 albedo = GetAlbedo().rgb;
 
 	vec3 normal = normalize(meshData.worldNormal);
 	vec3 viewDirection = normalize(worldData.cameraPosition - meshData.worldPosition);
-
-	vec3 toLight = light.position - meshData.worldPosition;
-	float lightDistanceSquared = dot(toLight, toLight);
-	float lightDistance = sqrt(lightDistanceSquared);
-	vec3 lightDirection = toLight / max(lightDistance, 0.0001);
 	float diffuse = max(dot(normal, lightDirection), 0.0);
 
 	float fresnel = 0.04 + 0.96 * pow(1.0 - max(dot(normal, viewDirection), 0.0), 5.0);
@@ -78,12 +77,23 @@ vec3 GetLighting(LightSourceData light)
 		? pow(max(dot(normal, halfDirection), 0.0), specularPower)
 		: 0.0;
 
-	float attenuation = light.brightness / (1.0 + lightDistanceSquared);
-
 	float diffuseContribution = diffuse * (1.0 - metallic);
 	float specularStrength = fresnel + (1.0 - fresnel) * metallic;
 
 	return light.color * (diffuseContribution * albedo + specular * specularStrength) * attenuation;
+}
+
+vec3 GetPointLightLighting(LightSourceData light)
+{
+	vec3 toLight = light.position - meshData.worldPosition;
+	float lightDistanceSquared = dot(toLight, toLight);
+	vec3 lightDirection = toLight / max(sqrt(lightDistanceSquared), 0.0001);
+	return GetLighting(light, lightDirection, light.brightness / (1.0 + lightDistanceSquared));
+}
+
+vec3 GetDirectionalLightLighting(LightSourceData light)
+{
+	return GetLighting(light, -normalize(light.direction), light.brightness);
 }
 
 vec4 CalculateLightProperties()
@@ -91,9 +101,15 @@ vec4 CalculateLightProperties()
 	vec4 albedo = GetAlbedo();
 	vec3 lighting = worldData.ambientLight * albedo.rgb;
 
-	int lightCount = clamp(worldData.pointLightCount, 0, MAX_POINT_LIGHTS);
+	int lightCount = clamp(worldData.lightSourceCount, 0, MAX_LIGHT_SOURCES);
 	for (int i = 0; i < lightCount; ++i)
-		lighting += GetLighting(worldData.pointLights[i]);
+	{
+		LightSourceData light = worldData.lightSources[i];
+		if (light.type == LIGHT_TYPE_POINT)
+			lighting += GetPointLightLighting(light);
+		else if (light.type == LIGHT_TYPE_DIRECTIONAL)
+			lighting += GetDirectionalLightLighting(light);
+	}
 
 	return vec4(lighting, albedo.a);
 }

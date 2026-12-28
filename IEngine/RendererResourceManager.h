@@ -16,7 +16,7 @@ namespace IEngine
 	class RendererResourceManager
 	{
 	public:
-		static constexpr GLsizei MaxPointLights = 16;
+		static constexpr GLsizei MaxLightSources = 16;
 
 		struct MeshResources
 		{
@@ -46,14 +46,18 @@ namespace IEngine
 			GLint screenLocation = -1;
 			GLint worldCameraPositionLocation = -1;
 			GLint worldAmbientLightLocation = -1;
-			GLint pointLightCountLocation = -1;
-			GLint worldPointLightCountLocation = -1;
-			std::array<GLint, MaxPointLights> pointLightPositionLocations{};
-			std::array<GLint, MaxPointLights> pointLightColorLocations{};
-			std::array<GLint, MaxPointLights> pointLightBrightnessLocations{};
-			std::array<GLint, MaxPointLights> worldPointLightPositionLocations{};
-			std::array<GLint, MaxPointLights> worldPointLightColorLocations{};
-			std::array<GLint, MaxPointLights> worldPointLightBrightnessLocations{};
+			GLint lightSourceCountLocation = -1;
+			GLint worldLightSourceCountLocation = -1;
+			std::array<GLint, MaxLightSources> lightSourcePositionLocations{};
+			std::array<GLint, MaxLightSources> lightSourceDirectionLocations{};
+			std::array<GLint, MaxLightSources> lightSourceColorLocations{};
+			std::array<GLint, MaxLightSources> lightSourceBrightnessLocations{};
+			std::array<GLint, MaxLightSources> lightSourceTypeLocations{};
+			std::array<GLint, MaxLightSources> worldLightSourcePositionLocations{};
+			std::array<GLint, MaxLightSources> worldLightSourceDirectionLocations{};
+			std::array<GLint, MaxLightSources> worldLightSourceColorLocations{};
+			std::array<GLint, MaxLightSources> worldLightSourceBrightnessLocations{};
+			std::array<GLint, MaxLightSources> worldLightSourceTypeLocations{};
 		};
 
 		MeshResources& GetMeshResources(const Pointer<Mesh>& mesh);

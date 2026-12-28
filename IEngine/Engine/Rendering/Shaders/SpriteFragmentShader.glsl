@@ -1,5 +1,4 @@
 #version 330 core
-const int MAX_POINT_LIGHTS = 16;
 
 struct MeshData
 {

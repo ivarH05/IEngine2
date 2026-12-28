@@ -162,20 +162,25 @@ namespace IEngine
 
 		void PushLightData(const RendererResourceManager::MaterialResources& materialData, const std::vector<LightSourceData>& lights)
 		{
-			GLsizei lightCount = static_cast<GLsizei>(std::min(lights.size(), static_cast<std::size_t>(RendererResourceManager::MaxPointLights)));
+			GLsizei lightCount = static_cast<GLsizei>(std::min(lights.size(), static_cast<std::size_t>(RendererResourceManager::MaxLightSources)));
 			for (GLsizei i = 0; i < lightCount; ++i)
 			{
 				const LightSourceData& light = lights[static_cast<std::size_t>(i)];
-				PushVector(materialData.pointLightPositionLocations[i], light.position);
-				PushVector(materialData.pointLightColorLocations[i], Vector3(light.color.r, light.color.g, light.color.b));
-				glUniform1f(materialData.pointLightBrightnessLocations[i], light.brightness);
-				PushVector(materialData.worldPointLightPositionLocations[i], light.position);
-				PushVector(materialData.worldPointLightColorLocations[i], Vector3(light.color.r, light.color.g, light.color.b));
-				glUniform1f(materialData.worldPointLightBrightnessLocations[i], light.brightness);
+				const Vector3 color(light.color.r, light.color.g, light.color.b);
+				PushVector(materialData.lightSourcePositionLocations[i], light.position);
+				PushVector(materialData.lightSourceDirectionLocations[i], light.direction);
+				PushVector(materialData.lightSourceColorLocations[i], color);
+				glUniform1f(materialData.lightSourceBrightnessLocations[i], light.brightness);
+				glUniform1i(materialData.lightSourceTypeLocations[i], static_cast<GLint>(light.type));
+				PushVector(materialData.worldLightSourcePositionLocations[i], light.position);
+				PushVector(materialData.worldLightSourceDirectionLocations[i], light.direction);
+				PushVector(materialData.worldLightSourceColorLocations[i], color);
+				glUniform1f(materialData.worldLightSourceBrightnessLocations[i], light.brightness);
+				glUniform1i(materialData.worldLightSourceTypeLocations[i], static_cast<GLint>(light.type));
 			}
 
-			glUniform1i(materialData.pointLightCountLocation, lightCount);
-			glUniform1i(materialData.worldPointLightCountLocation, lightCount);
+			glUniform1i(materialData.lightSourceCountLocation, lightCount);
+			glUniform1i(materialData.worldLightSourceCountLocation, lightCount);
 		}
 
 	}

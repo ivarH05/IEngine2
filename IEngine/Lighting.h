@@ -4,16 +4,16 @@
 
 namespace IEngine
 {
-	class PointLight;
+	class Light;
 
 	class Lighting
 	{
 	public:
-		static void RegisterLight(PointLight* light);
-		static void UnregisterLight(PointLight* light);
+		static void RegisterLight(Light* light);
+		static void UnregisterLight(Light* light);
 		static std::vector<LightSourceData> GetAllLights();
 
 	private:
-		static std::vector<PointLight*> _registeredLights;
+		static std::vector<Light*> _registeredLights;
 	};
 }
