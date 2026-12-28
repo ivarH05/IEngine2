@@ -11,6 +11,7 @@
 #include "Time.h"
 #include "Camera.h"
 #include "PointLight.h"
+#include "DirectionalLight.h"
 #include "Texture2D.h"
 #include "Button.h"
 #include "UIEventSystem.h"
@@ -86,6 +87,11 @@ int main()
 	camera->AddComponent<Camera>();
 	camera->transform->SetPosition(Vector3(0, 0, 5));
 	camera->AddComponent<SampleCameraMover>();
+
+	Pointer<GameObject> sun = new GameObject();
+	sun->AddComponent<DirectionalLight>();
+	sun->GetComponent<DirectionalLight>()->SetBrightness(0.5f);
+	sun->transform->SetEulerAngles(Vector3(-50.0f, 30.0f, 0.0f));
 
 	Pointer<GameObject> light = new GameObject();
 	light->AddComponent<PointLight>();
