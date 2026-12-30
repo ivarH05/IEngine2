@@ -40,6 +40,7 @@ namespace IEngine
 
         std::string _vertexScript = "Engine/Rendering/Shaders/DefaultVertexShader.glsl";
         std::string _fragmentScript = "Engine/Rendering/Shaders/DefaultFragmentShader.glsl";
+        std::string _lightingScript = "Engine/Rendering/Shaders/DefaultLightingShader.glsl";
         std::unordered_map<std::string, UniformValue> _uniforms;
         bool _depthTestEnabled = true;
         DepthFunction _depthFunction = DepthFunction::Less;
@@ -55,9 +56,11 @@ namespace IEngine
 
     public:
         Material() = default;
-        void SetShaderFiles(std::string vertexPath, std::string fragmentPath);
+        // Pass a lighting path only if the fragment shader calls ApplyLighting.
+        void SetShaderFiles(std::string vertexPath, std::string fragmentPath, std::string lightingPath = "");
         const std::string& GetVertexShaderPath() const { return _vertexScript; }
         const std::string& GetFragmentShaderPath() const { return _fragmentScript; }
+        const std::string& GetLightingShaderPath() const { return _lightingScript; }
         void SetUniform(const std::string& name, int value);
         void SetUniform(const std::string& name, float value);
         void SetUniform(const std::string& name, const Vector2& value);

@@ -5,18 +5,19 @@
 namespace IEngine
 {
 	Material::Material(std::string vertexPath, std::string fragmentPath)
-		: _vertexScript(std::move(vertexPath)), _fragmentScript(std::move(fragmentPath))
+		: _vertexScript(std::move(vertexPath)), _fragmentScript(std::move(fragmentPath)), _lightingScript()
 	{
 	}
 
-	void Material::SetShaderFiles(std::string vertexPath, std::string fragmentPath)
+	void Material::SetShaderFiles(std::string vertexPath, std::string fragmentPath, std::string lightingPath)
 	{
-		if (_vertexScript == vertexPath && _fragmentScript == fragmentPath)
+		if (_vertexScript == vertexPath && _fragmentScript == fragmentPath && _lightingScript == lightingPath)
 			return;
 
 		Graphics::ReleaseMaterial(this);
 		_vertexScript = std::move(vertexPath);
 		_fragmentScript = std::move(fragmentPath);
+		_lightingScript = std::move(lightingPath);
 	}
 
 	void Material::SetUniform(const std::string& name, int value)

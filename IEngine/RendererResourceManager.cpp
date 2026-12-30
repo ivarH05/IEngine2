@@ -49,12 +49,30 @@ namespace IEngine
 				return 0;
 			}
 
+			GLuint lightingShader = 0;
+			const std::string& lightingPath = material->GetLightingShaderPath();
+			if (!lightingPath.empty())
+			{
+				const std::string lightingSource = FileManager::ReadTextFile(lightingPath);
+				if (!lightingSource.empty())
+					lightingShader = CompileShader(GL_FRAGMENT_SHADER, lightingSource, lightingPath);
+				if (lightingShader == 0)
+				{
+					glDeleteShader(vertexShader);
+					glDeleteShader(fragmentShader);
+					return 0;
+				}
+			}
+
 			GLuint program = glCreateProgram();
 			glAttachShader(program, vertexShader);
 			glAttachShader(program, fragmentShader);
+			if (lightingShader != 0)
+				glAttachShader(program, lightingShader);
 			glLinkProgram(program);
 			glDeleteShader(vertexShader);
 			glDeleteShader(fragmentShader);
+			glDeleteShader(lightingShader);
 
 			GLint success = GL_FALSE;
 			glGetProgramiv(program, GL_LINK_STATUS, &success);

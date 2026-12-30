@@ -397,10 +397,7 @@
     <None Include="Engine\Rendering\Shaders\DefaultFragmentShader.glsl">
       <Filter>Engine\Rendering\Shaders</Filter>
     </None>
-    <None Include="Engine\Rendering\Shaders\LitShader.glsl">
-      <Filter>Engine\Rendering\Shaders</Filter>
-    </None>
-    <None Include="Engine\Rendering\Shaders\UnlitShader.glsl">
+    <None Include="Engine\Rendering\Shaders\DefaultLightingShader.glsl">
       <Filter>Engine\Rendering\Shaders</Filter>
     </None>
     <None Include="Engine\Rendering\Shaders\DefaultVertexShader.glsl">

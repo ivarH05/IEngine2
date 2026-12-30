@@ -247,8 +247,7 @@ opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <None Include="Engine\Rendering\PostProcessingShaders\Passes\Upsample.glsl" />
     <None Include="Engine\Rendering\PostProcessingShaders\PostProcessingVertexShader.glsl" />
     <None Include="Engine\Rendering\Shaders\DefaultFragmentShader.glsl" />
-    <None Include="Engine\Rendering\Shaders\LitShader.glsl" />
-    <None Include="Engine\Rendering\Shaders\UnlitShader.glsl" />
+    <None Include="Engine\Rendering\Shaders\DefaultLightingShader.glsl" />
     <None Include="Engine\Rendering\Shaders\DefaultVertexShader.glsl" />
     <None Include="Engine\Rendering\Shaders\SpriteFragmentShader.glsl" />
     <None Include="Engine\Rendering\Shaders\SpriteVertexShader.glsl" />
