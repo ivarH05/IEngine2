@@ -26,9 +26,9 @@ namespace IEngine
 		FrameBuffer(const FrameBuffer&) = delete;
 		FrameBuffer& operator=(const FrameBuffer&) = delete;
 
-		bool Resize(int width, int height, bool sceneData = false);
+		bool ResizeBuffer(int width, int height, bool sceneData = false, Format colorFormat = Format::Byte);
 		void Bind() const;
-		void BlitToScreen(int screenWidth, int screenHeight) const;
+		void DisplayOnScreen(int screenWidth, int screenHeight) const;
 		void Release();
 
 		unsigned int GetTexture(Attachment attachment) const { return _colorTextures[static_cast<int>(attachment)]; }
@@ -41,5 +41,6 @@ namespace IEngine
 		int _width = 0;
 		int _height = 0;
 		bool _sceneData = false;
+		Format _colorFormat = Format::Byte;
 	};
 }

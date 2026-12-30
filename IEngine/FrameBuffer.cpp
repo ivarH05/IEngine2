@@ -18,12 +18,12 @@ namespace IEngine
 		Release();
 	}
 
-	bool FrameBuffer::Resize(int width, int height, bool sceneData)
+	bool FrameBuffer::ResizeBuffer(int width, int height, bool sceneData, Format colorFormat)
 	{
 		if (width <= 0 || height <= 0)
 			return false;
 
-		if (_frameBuffer != 0 && width == _width && height == _height && sceneData == _sceneData)
+		if (_frameBuffer != 0 && width == _width && height == _height && sceneData == _sceneData && colorFormat == _colorFormat)
 			return true;
 
 		Release();
@@ -37,7 +37,7 @@ namespace IEngine
 		{
 			glGenTextures(1, &_colorTextures[i]);
 			glBindTexture(GL_TEXTURE_2D, _colorTextures[i]);
-			const Format textureFormat = SceneAttachments[i].format;
+			const Format textureFormat = i == 0 ? colorFormat : SceneAttachments[i].format;
 			const GLint format = textureFormat == Format::Byte ? GL_RGBA8 : textureFormat == Format::HalfFloat ? GL_RGBA16F : GL_RGBA32F;
 			glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0,
 				GL_RGBA, textureFormat == Format::Byte ? GL_UNSIGNED_BYTE : GL_FLOAT, nullptr);
@@ -73,6 +73,7 @@ namespace IEngine
 		_width = width;
 		_height = height;
 		_sceneData = sceneData;
+		_colorFormat = colorFormat;
 		return true;
 	}
 
@@ -81,7 +82,7 @@ namespace IEngine
 		glBindFramebuffer(GL_FRAMEBUFFER, _frameBuffer);
 	}
 
-	void FrameBuffer::BlitToScreen(int screenWidth, int screenHeight) const
+	void FrameBuffer::DisplayOnScreen(int screenWidth, int screenHeight) const
 	{
 		glBindFramebuffer(GL_READ_FRAMEBUFFER, _frameBuffer);
 		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
@@ -105,5 +106,6 @@ namespace IEngine
 		_width = 0;
 		_height = 0;
 		_sceneData = false;
+		_colorFormat = Format::Byte;
 	}
 }

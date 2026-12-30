@@ -3,6 +3,7 @@
 #include <utility>
 #include <vector>
 #include "Camera.h"
+#include "Graphics.h"
 #include "LightingDataUploader.h"
 #include "Material.h"
 #include "MaterialDataUploader.h"
@@ -80,50 +81,6 @@ namespace IEngine
 			}
 		}
 
-		GLenum ToOpenGLDepthFunction(DepthFunction function)
-		{
-			switch (function)
-			{
-			case DepthFunction::Never: return GL_NEVER;
-			case DepthFunction::Less: return GL_LESS;
-			case DepthFunction::Equal: return GL_EQUAL;
-			case DepthFunction::LessOrEqual: return GL_LEQUAL;
-			case DepthFunction::Greater: return GL_GREATER;
-			case DepthFunction::NotEqual: return GL_NOTEQUAL;
-			case DepthFunction::GreaterOrEqual: return GL_GEQUAL;
-			case DepthFunction::Always: return GL_ALWAYS;
-			default: return GL_LESS;
-			}
-		}
-
-		void SetDepthSettings(bool depthTest, DepthFunction depthFunction, bool depthWrite)
-		{
-			if (depthTest)
-				glEnable(GL_DEPTH_TEST);
-			else
-				glDisable(GL_DEPTH_TEST);
-
-			glDepthFunc(ToOpenGLDepthFunction(depthFunction));
-			glDepthMask(depthWrite ? GL_TRUE : GL_FALSE);
-		}
-
-		void SetFaceCulling(CullingMode mode)
-		{
-			switch (mode)
-			{
-			case CullingMode::BackFace:
-				glEnable(GL_CULL_FACE);
-				glCullFace(GL_BACK);
-				break;
-			case CullingMode::FrontFace:
-				glEnable(GL_CULL_FACE);
-				glCullFace(GL_FRONT);
-				break;
-			case CullingMode::None:
-				glDisable(GL_CULL_FACE);
-				break;
-			}
-		}
 	}
 
 	void MeshDrawer::BeginFrame(int screenWidth, int screenHeight)
@@ -171,8 +128,10 @@ namespace IEngine
 		if (materialData.shaderProgram == 0)
 			return;
 
-		SetFaceCulling(material->_faceCullingMode);
-		SetDepthSettings(material->_depthTestEnabled, material->_depthFunction, material->_depthWriteEnabled);
+		Graphics::SetCullingMode(material->_faceCullingMode);
+		Graphics::SetDepthTest(material->_depthTestEnabled);
+		Graphics::SetDepthFunction(material->_depthFunction);
+		Graphics::SetDepthWrite(material->_depthWriteEnabled);
 		PostProcessor::SetSceneOutputs(materialData.shaderProgram, material->IsTransparent(),
 			material->_depthTestEnabled && material->_depthWriteEnabled);
 

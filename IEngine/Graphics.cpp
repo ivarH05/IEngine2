@@ -3,6 +3,7 @@
 #include <GLFW/glfw3.h>
 #include "LightingDataUploader.h"
 #include "Material.h"
+#include "Matrix4x4.h"
 #include "Mesh.h"
 #include "MeshDrawer.h"
 #include "PostProcessor.h"
@@ -22,10 +23,9 @@ namespace IEngine
 		{
 			_framebufferWidth = width;
 			_framebufferHeight = height;
-			glViewport(0, 0, width, height);
+			Graphics::SetViewport(width, height);
 		}
-
-		}
+	}
 
 	bool Graphics::Initialize(int width, int height, const char* title)
 	{
@@ -45,10 +45,10 @@ namespace IEngine
 		glfwSetFramebufferSizeCallback(_window, FramebufferSizeCallback);
 		glfwGetFramebufferSize(_window, &_framebufferWidth, &_framebufferHeight);
 
-		glViewport(0, 0, _framebufferWidth, _framebufferHeight);
+		SetViewport(_framebufferWidth, _framebufferHeight);
 		PostProcessor::Initialize();
-		glEnable(GL_BLEND);
-		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		SetBlending(true);
+		SetAlphaBlending();
 
 		return true;
 	}
@@ -73,6 +73,83 @@ namespace IEngine
 		LightingDataUploader::SetAmbientLight(color);
 	}
 
+	void Graphics::PushUniform(int location, int value) { glUniform1i(location, value); }
+	void Graphics::PushUniform(int location, float value) { glUniform1f(location, value); }
+	void Graphics::PushUniform(int location, const Vector2& value) { glUniform2f(location, value.x, value.y); }
+	void Graphics::PushUniform(int location, const Vector3& value) { glUniform3f(location, value.x, value.y, value.z); }
+	void Graphics::PushUniform(int location, const Vector4& value) { glUniform4f(location, value.x, value.y, value.z, value.w); }
+	void Graphics::PushUniform(int location, const Color& value) { glUniform4f(location, value.r, value.g, value.b, value.a); }
+	void Graphics::PushUniform(int location, const Matrix4x4& value) { glUniformMatrix4fv(location, 1, GL_TRUE, &value.m00); }
+
+	int Graphics::GetUniformLocation(unsigned int program, const char* name)
+	{
+		return glGetUniformLocation(program, name);
+	}
+
+	void Graphics::BindTexture2D(int unit, unsigned int texture)
+	{
+		glActiveTexture(GL_TEXTURE0 + unit);
+		glBindTexture(GL_TEXTURE_2D, texture);
+	}
+
+	void Graphics::PushTexture(int location, int unit, unsigned int texture)
+	{
+		BindTexture2D(unit, texture);
+		PushUniform(location, unit);
+	}
+
+	void Graphics::SetDepthTest(bool enabled)
+	{
+		if (enabled) glEnable(GL_DEPTH_TEST);
+		else glDisable(GL_DEPTH_TEST);
+	}
+
+	void Graphics::SetDepthFunction(DepthFunction function)
+	{
+		GLenum value = GL_LESS;
+		switch (function)
+		{
+		case DepthFunction::Never: value = GL_NEVER; break;
+		case DepthFunction::Less: value = GL_LESS; break;
+		case DepthFunction::Equal: value = GL_EQUAL; break;
+		case DepthFunction::LessOrEqual: value = GL_LEQUAL; break;
+		case DepthFunction::Greater: value = GL_GREATER; break;
+		case DepthFunction::NotEqual: value = GL_NOTEQUAL; break;
+		case DepthFunction::GreaterOrEqual: value = GL_GEQUAL; break;
+		case DepthFunction::Always: value = GL_ALWAYS; break;
+		}
+		glDepthFunc(value);
+	}
+
+	void Graphics::SetDepthWrite(bool enabled) { glDepthMask(enabled ? GL_TRUE : GL_FALSE); }
+
+	void Graphics::SetCullingMode(CullingMode mode)
+	{
+		switch (mode)
+		{
+		case CullingMode::BackFace: glEnable(GL_CULL_FACE); glCullFace(GL_BACK); break;
+		case CullingMode::FrontFace: glEnable(GL_CULL_FACE); glCullFace(GL_FRONT); break;
+		case CullingMode::None: glDisable(GL_CULL_FACE); break;
+		}
+	}
+
+	void Graphics::SetBlending(bool enabled)
+	{
+		if (enabled) glEnable(GL_BLEND);
+		else glDisable(GL_BLEND);
+	}
+
+	void Graphics::SetAlphaBlending() { glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); }
+	void Graphics::SetViewport(int width, int height) { glViewport(0, 0, width, height); }
+
+	void Graphics::ClearFrame(const Color& color, double depth)
+	{
+		SetDepthWrite(true);
+		glClearColor(color.r, color.g, color.b, color.a);
+		glClearDepth(depth);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	}
+
 	void Graphics::AddPostProcessingEffect(const Pointer<PostProcessingEffect>& effect)
 	{
 		PostProcessor::AddEffect(effect);
@@ -93,11 +170,7 @@ namespace IEngine
 		MeshDrawer::BeginFrame(_framebufferWidth, _framebufferHeight);
 		PostProcessor::BeginFrame(_framebufferWidth, _framebufferHeight);
 
-		const Color& ambientLight = LightingDataUploader::GetAmbientLight();
-		glDepthMask(GL_TRUE);
-		glClearColor(ambientLight.r, ambientLight.g, ambientLight.b, ambientLight.a);
-		glClearDepth(depth);
-		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		ClearFrame(LightingDataUploader::GetAmbientLight(), depth);
 		PostProcessor::ClearSceneData();
 	}
 

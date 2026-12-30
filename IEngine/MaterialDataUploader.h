@@ -16,11 +16,14 @@ namespace IEngine
 			const Matrix4x4& screenMatrix, const Vector3& cameraPosition);
 		static bool PushUniforms(RendererResourceManager& resources, const Pointer<Material>& material,
 			unsigned int shaderProgram, const std::vector<std::string>& reservedSamplers = {});
+		static bool PushUniforms(RendererResourceManager& resources, const Pointer<Material>& material,
+			unsigned int shaderProgram, const std::vector<std::string>& reservedSamplers,
+			const Pointer<Material>& sharedMaterial);
 
 	private:
 		static void PushDefaultTextures(RendererResourceManager& resources, const Pointer<Material>& material,
 			const std::vector<RendererResourceManager::MaterialResources::SamplerUniform>& samplerUniforms,
-			const std::vector<std::string>& reservedSamplers);
+			const std::vector<std::string>& reservedSamplers, const Pointer<Material>& sharedMaterial);
 		static void PushUniform(RendererResourceManager& resources, const std::string& name, const Material::UniformValue& value,
 			unsigned int shaderProgram, GLint maxTextureUnits, GLint& nextTextureUnit, bool& textureUnitsExhausted);
 	};
