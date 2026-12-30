@@ -1,5 +1,6 @@
 #include "MaterialDataUploader.h"
 #include <algorithm>
+#include <iostream>
 #include <type_traits>
 
 namespace IEngine
@@ -54,41 +55,56 @@ namespace IEngine
 		PushVector(materialData.worldCameraPositionLocation, cameraPosition);
 	}
 
-	void MaterialDataUploader::PushUniforms(RendererResourceManager& resources, const Pointer<Material>& material, unsigned int shaderProgram)
+	bool MaterialDataUploader::PushUniforms(RendererResourceManager& resources, const Pointer<Material>& material,
+		unsigned int shaderProgram, const std::vector<std::string>& reservedSamplers)
 	{
 		GLint maxTextureUnits = 0;
 		glGetIntegerv(GL_MAX_TEXTURE_IMAGE_UNITS, &maxTextureUnits);
+		maxTextureUnits = std::max(0, maxTextureUnits - static_cast<GLint>(reservedSamplers.size()));
 		GLint nextTextureUnit = 0;
+		bool textureUnitsExhausted = false;
 		const auto& samplerUniforms = resources.GetMaterialResources(material).sampler2DUniforms;
-		const bool hasUnassignedSampler = std::any_of(samplerUniforms.begin(), samplerUniforms.end(), [&material](const auto& sampler)
+		const bool hasUnassignedSampler = std::any_of(samplerUniforms.begin(), samplerUniforms.end(), [&material, &reservedSamplers](const auto& sampler)
 		{
-			return material->_uniforms.find(sampler.name) == material->_uniforms.end();
+			return std::find(reservedSamplers.begin(), reservedSamplers.end(), sampler.name) == reservedSamplers.end()
+				&& material->_uniforms.find(sampler.name) == material->_uniforms.end();
 		});
-		if (hasUnassignedSampler && maxTextureUnits > 0)
+		if (hasUnassignedSampler)
 		{
-			PushDefaultTextures(resources, material, samplerUniforms);
-			nextTextureUnit = 1;
+			if (maxTextureUnits > 0)
+			{
+				PushDefaultTextures(resources, material, samplerUniforms, reservedSamplers);
+				nextTextureUnit = 1;
+			}
+			else
+				textureUnitsExhausted = true;
 		}
 		for (const auto& [name, value] : material->_uniforms)
 		{
-			PushUniform(resources, name, value, shaderProgram, maxTextureUnits, nextTextureUnit);
+			if (std::find(reservedSamplers.begin(), reservedSamplers.end(), name) == reservedSamplers.end())
+				PushUniform(resources, name, value, shaderProgram, maxTextureUnits, nextTextureUnit, textureUnitsExhausted);
 		}
+		if (textureUnitsExhausted)
+			std::cerr << "Not enough texture units for material shader program " << shaderProgram << '\n';
+		return !textureUnitsExhausted;
 	}
 
 	void MaterialDataUploader::PushDefaultTextures(RendererResourceManager& resources, const Pointer<Material>& material,
-		const std::vector<RendererResourceManager::MaterialResources::SamplerUniform>& samplerUniforms)
+		const std::vector<RendererResourceManager::MaterialResources::SamplerUniform>& samplerUniforms,
+		const std::vector<std::string>& reservedSamplers)
 	{
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, resources.GetTexture(Pointer<Texture2D>{}));
 		for (const auto& sampler : samplerUniforms)
 		{
-			if (material->_uniforms.find(sampler.name) == material->_uniforms.end())
+			if (std::find(reservedSamplers.begin(), reservedSamplers.end(), sampler.name) == reservedSamplers.end()
+				&& material->_uniforms.find(sampler.name) == material->_uniforms.end())
 				PushInt(sampler.location, 0);
 		}
 	}
 
 	void MaterialDataUploader::PushUniform(RendererResourceManager& resources, const std::string& name, const Material::UniformValue& value,
-		unsigned int shaderProgram, GLint maxTextureUnits, GLint& nextTextureUnit)
+		unsigned int shaderProgram, GLint maxTextureUnits, GLint& nextTextureUnit, bool& textureUnitsExhausted)
 	{
 		const GLint location = glGetUniformLocation(shaderProgram, name.c_str());
 		if (location < 0)
@@ -99,7 +115,7 @@ namespace IEngine
 		if (std::holds_alternative<float>(value))
 			PushFloat(location, std::get<float>(value));
 
-		std::visit([&resources, location, maxTextureUnits, &nextTextureUnit](const auto& uniformValue)
+		std::visit([&resources, location, maxTextureUnits, &nextTextureUnit, &textureUnitsExhausted](const auto& uniformValue)
 		{
 			using T = std::decay_t<decltype(uniformValue)>;
 			if constexpr (std::is_base_of_v<Vector2, T>)
@@ -113,7 +129,10 @@ namespace IEngine
 			else if constexpr (std::is_base_of_v<Pointer<Texture2D>, T>)
 			{
 				if (nextTextureUnit >= maxTextureUnits)
+				{
+					textureUnitsExhausted = true;
 					return;
+				}
 
 				const GLuint texture = resources.GetTexture(uniformValue);
 				glActiveTexture(GL_TEXTURE0 + nextTextureUnit);

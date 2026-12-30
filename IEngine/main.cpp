@@ -27,8 +27,9 @@ int main()
 {
 	if (!Graphics::Initialize(1280, 720, "IEngine"))
 		return -1;
-	Graphics::SetAmbientLight(Color(0.0f, 0.0f, 0.0f));
-	Graphics::AddPostProcessingEffect(new PostProcessingEffect("Engine/Rendering/Shaders/BlueOnlyFragmentShader.glsl"));
+	Graphics::SetAmbientLight(Color(0.15f, 0.17f, 0.25f));
+	Graphics::AddPostProcessingEffect(new PostProcessingEffect("Engine/Rendering/PostProcessingShaders/DistanceFog.glsl"));
+	Graphics::AddPostProcessingEffect(new PostProcessingEffect("Engine/Rendering/PostProcessingShaders/ChromaticAberration.glsl"));
 
 	Pointer<Mesh> mesh = Mesh::Cube();
 

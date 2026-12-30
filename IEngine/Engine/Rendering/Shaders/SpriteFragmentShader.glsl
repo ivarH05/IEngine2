@@ -21,7 +21,9 @@ struct MaterialData
 in MeshData meshData;
 uniform MaterialData materialData;
 
-out vec4 FragColor;
+layout (location = 0) out vec4 FragColor;
+layout (location = 1) out vec4 sceneBaseColor;
+layout (location = 2) out vec4 sceneLighting;
 
 
 vec4 GetAlbedo()
@@ -40,4 +42,6 @@ void main()
 
 	// use the gamma corrected color in the fragment
 	FragColor = vec4(colorGammaCorrected, colorLinear.a);
+	sceneBaseColor = colorLinear;
+	sceneLighting = vec4(1.0, 1.0, 1.0, colorLinear.a);
 }

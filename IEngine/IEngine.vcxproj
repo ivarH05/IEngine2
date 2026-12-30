@@ -236,10 +236,13 @@ opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClInclude Include="Vector4.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Engine\Rendering\Shaders\ExamplePostProcessingEffect.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\ChromaticAberration.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\DistanceFog.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\ExamplePostProcessingEffect.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\PostProcessingVertexShader.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\README.md" />
     <None Include="Engine\Rendering\Shaders\DefaultFragmentShader.glsl" />
     <None Include="Engine\Rendering\Shaders\DefaultVertexShader.glsl" />
-    <None Include="Engine\Rendering\Shaders\PostProcessingVertexShader.glsl" />
     <None Include="Engine\Rendering\Shaders\SpriteFragmentShader.glsl" />
     <None Include="Engine\Rendering\Shaders\SpriteVertexShader.glsl" />
     <None Include="GameObject.inl" />

@@ -8,6 +8,7 @@
 #include "MaterialDataUploader.h"
 #include "Matrix4x4.h"
 #include "Mesh.h"
+#include "PostProcessor.h"
 #include "RendererResourceManager.h"
 
 namespace IEngine
@@ -172,6 +173,8 @@ namespace IEngine
 
 		SetFaceCulling(material->_faceCullingMode);
 		SetDepthSettings(material->_depthTestEnabled, material->_depthFunction, material->_depthWriteEnabled);
+		PostProcessor::SetSceneOutputs(materialData.shaderProgram, material->IsTransparent(),
+			material->_depthTestEnabled && material->_depthWriteEnabled);
 
 		glUseProgram(materialData.shaderProgram);
 		MaterialDataUploader::PushTransformData(materialData, transform, _viewMatrix, _projectionMatrix,

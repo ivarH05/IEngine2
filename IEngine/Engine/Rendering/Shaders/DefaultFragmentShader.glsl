@@ -32,6 +32,12 @@ struct MaterialData
 	float smoothness;
 };
 
+struct LightingData
+{
+	vec3 shaded;
+	vec3 incoming;
+};
+
 struct WorldData
 {
 	vec3 ambientLight;
@@ -45,7 +51,12 @@ in MeshData meshData;
 uniform MaterialData materialData;
 uniform WorldData worldData;
 
-out vec4 FragColor;
+layout (location = 0) out vec4 FragColor;
+layout (location = 1) out vec4 sceneBaseColor;
+layout (location = 2) out vec4 sceneLighting;
+layout (location = 3) out vec4 sceneWorldNormal;
+layout (location = 4) out vec4 sceneWorldPosition;
+layout (location = 5) out vec4 sceneMaterial;
 
 
 vec4 GetAlbedo()
@@ -54,7 +65,7 @@ vec4 GetAlbedo()
 	return materialData.albedo * baseColor;
 }
 
-vec3 GetLighting(LightSourceData light, vec3 lightDirection, float attenuation)
+LightingData GetLighting(LightSourceData light, vec3 lightDirection, float attenuation)
 {
 	vec3 albedo = GetAlbedo().rgb;
 
@@ -80,10 +91,12 @@ vec3 GetLighting(LightSourceData light, vec3 lightDirection, float attenuation)
 	float diffuseContribution = diffuse * (1.0 - metallic);
 	float specularStrength = fresnel + (1.0 - fresnel) * metallic;
 
-	return light.color * (diffuseContribution * albedo + specular * specularStrength) * attenuation;
+	vec3 shaded = light.color * (diffuseContribution * albedo + specular * specularStrength) * attenuation;
+	vec3 incoming = light.color * diffuse * attenuation;
+	return LightingData(shaded, incoming);
 }
 
-vec3 GetPointLightLighting(LightSourceData light)
+LightingData GetPointLightLighting(LightSourceData light)
 {
 	vec3 toLight = light.position - meshData.worldPosition;
 	float lightDistanceSquared = dot(toLight, toLight);
@@ -91,36 +104,45 @@ vec3 GetPointLightLighting(LightSourceData light)
 	return GetLighting(light, lightDirection, light.brightness / (1.0 + lightDistanceSquared));
 }
 
-vec3 GetDirectionalLightLighting(LightSourceData light)
+LightingData GetDirectionalLightLighting(LightSourceData light)
 {
 	return GetLighting(light, -normalize(light.direction), light.brightness);
 }
 
-vec4 CalculateLightProperties()
+LightingData CalculateLightProperties()
 {
-	vec4 albedo = GetAlbedo();
-	vec3 lighting = worldData.ambientLight * albedo.rgb;
+	LightingData lighting = LightingData(worldData.ambientLight * GetAlbedo().rgb, worldData.ambientLight);
 
 	int lightCount = clamp(worldData.lightSourceCount, 0, MAX_LIGHT_SOURCES);
 	for (int i = 0; i < lightCount; ++i)
 	{
 		LightSourceData light = worldData.lightSources[i];
+		LightingData contribution = LightingData(vec3(0.0), vec3(0.0));
 		if (light.type == LIGHT_TYPE_POINT)
-			lighting += GetPointLightLighting(light);
+			contribution = GetPointLightLighting(light);
 		else if (light.type == LIGHT_TYPE_DIRECTIONAL)
-			lighting += GetDirectionalLightLighting(light);
+			contribution = GetDirectionalLightLighting(light);
+		lighting.shaded += contribution.shaded;
+		lighting.incoming += contribution.incoming;
 	}
 
-	return vec4(lighting, albedo.a);
+	return lighting;
 }
 
 void main()
 {
-	vec4 colorLinear = CalculateLightProperties();
+	vec4 baseColor = GetAlbedo();
+	LightingData lighting = CalculateLightProperties();
+	vec4 colorLinear = vec4(lighting.shaded, baseColor.a);
 
 	// apply gamma correction (assume ambientColor, diffuseColor and specColor
 	// have been linearized, i.e. have no gamma correction in them)
 	vec3 colorGammaCorrected = pow(colorLinear.rgb, vec3(1.0 / 2.2));
 	// use the gamma corrected color in the fragment
 	FragColor = vec4(colorGammaCorrected, colorLinear.a);
+	sceneBaseColor = baseColor;
+	sceneLighting = vec4(lighting.incoming, baseColor.a);
+	sceneWorldNormal = vec4(normalize(meshData.worldNormal), 1.0);
+	sceneWorldPosition = vec4(meshData.worldPosition, 1.0);
+	sceneMaterial = vec4(clamp(materialData.metallic, 0.0, 1.0), clamp(materialData.smoothness, 0.0, 1.0), 0.0, 1.0);
 }

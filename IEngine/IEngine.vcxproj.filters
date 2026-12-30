@@ -409,14 +409,21 @@
     <None Include="Engine\Rendering\Shaders\SpriteFragmentShader.glsl">
       <Filter>Engine\Rendering\Shaders</Filter>
     </None>
-    <None Include="Engine\Rendering\Shaders\ExamplePostProcessingEffect.glsl">
-      <Filter>Engine\Rendering\PostProcessingShaders</Filter>
-    </None>
-    <None Include="Engine\Rendering\Shaders\PostProcessingVertexShader.glsl">
-      <Filter>Engine\Rendering\PostProcessingShaders</Filter>
-    </None>
     <None Include="Pointer.inl">
       <Filter>Core\Memory\Pointers</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\ExamplePostProcessingEffect.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\PostProcessingVertexShader.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\README.md" />
+    <None Include="Engine\Rendering\PostProcessingShaders\DistanceFog.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\ChromaticAberration.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders</Filter>
     </None>
   </ItemGroup>
 </Project>

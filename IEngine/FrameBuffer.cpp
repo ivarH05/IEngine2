@@ -4,17 +4,26 @@
 
 namespace IEngine
 {
+	const std::array<FrameBuffer::AttachmentDescription, FrameBuffer::SceneAttachmentCount> FrameBuffer::SceneAttachments = {{
+		{ Attachment::Color, nullptr, nullptr, Format::Byte, true },
+		{ Attachment::BaseColor, "baseColorTexture", "sceneBaseColor", Format::HalfFloat, true },
+		{ Attachment::Lighting, "lightingTexture", "sceneLighting", Format::HalfFloat, true },
+		{ Attachment::WorldNormal, "worldNormalTexture", "sceneWorldNormal", Format::HalfFloat, false },
+		{ Attachment::WorldPosition, "worldPositionTexture", "sceneWorldPosition", Format::Float, false },
+		{ Attachment::Material, "materialTexture", "sceneMaterial", Format::HalfFloat, false }
+	}};
+
 	FrameBuffer::~FrameBuffer()
 	{
 		Release();
 	}
 
-	bool FrameBuffer::Resize(int width, int height)
+	bool FrameBuffer::Resize(int width, int height, bool sceneData)
 	{
 		if (width <= 0 || height <= 0)
 			return false;
 
-		if (_frameBuffer != 0 && width == _width && height == _height)
+		if (_frameBuffer != 0 && width == _width && height == _height && sceneData == _sceneData)
 			return true;
 
 		Release();
@@ -22,21 +31,35 @@ namespace IEngine
 		glGenFramebuffers(1, &_frameBuffer);
 		glBindFramebuffer(GL_FRAMEBUFFER, _frameBuffer);
 
-		glGenTextures(1, &_colorTexture);
-		glBindTexture(GL_TEXTURE_2D, _colorTexture);
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		const int attachmentCount = sceneData ? SceneAttachmentCount : 1;
+		std::array<GLenum, SceneAttachmentCount> drawBuffers{};
+		for (int i = 0; i < attachmentCount; ++i)
+		{
+			glGenTextures(1, &_colorTextures[i]);
+			glBindTexture(GL_TEXTURE_2D, _colorTextures[i]);
+			const Format textureFormat = SceneAttachments[i].format;
+			const GLint format = textureFormat == Format::Byte ? GL_RGBA8 : textureFormat == Format::HalfFloat ? GL_RGBA16F : GL_RGBA32F;
+			glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0,
+				GL_RGBA, textureFormat == Format::Byte ? GL_UNSIGNED_BYTE : GL_FLOAT, nullptr);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, i == 0 ? GL_LINEAR : GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, i == 0 ? GL_LINEAR : GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+			drawBuffers[i] = GL_COLOR_ATTACHMENT0 + i;
+			glFramebufferTexture2D(GL_FRAMEBUFFER, drawBuffers[i], GL_TEXTURE_2D, _colorTextures[i], 0);
+		}
+		glDrawBuffers(attachmentCount, drawBuffers.data());
+		glBindTexture(GL_TEXTURE_2D, 0);
+
+		glGenTextures(1, &_depthTexture);
+		glBindTexture(GL_TEXTURE_2D, _depthTexture);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT24, width, height, 0, GL_DEPTH_COMPONENT, GL_UNSIGNED_INT, nullptr);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 		glBindTexture(GL_TEXTURE_2D, 0);
-		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, _colorTexture, 0);
-
-		glGenRenderbuffers(1, &_depthBuffer);
-		glBindRenderbuffer(GL_RENDERBUFFER, _depthBuffer);
-		glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, width, height);
-		glBindRenderbuffer(GL_RENDERBUFFER, 0);
-		glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, _depthBuffer);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, _depthTexture, 0);
 
 		const bool complete = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
@@ -49,6 +72,7 @@ namespace IEngine
 
 		_width = width;
 		_height = height;
+		_sceneData = sceneData;
 		return true;
 	}
 
@@ -69,15 +93,17 @@ namespace IEngine
 	{
 		if (_frameBuffer != 0)
 			glDeleteFramebuffers(1, &_frameBuffer);
-		if (_colorTexture != 0)
-			glDeleteTextures(1, &_colorTexture);
-		if (_depthBuffer != 0)
-			glDeleteRenderbuffers(1, &_depthBuffer);
+		for (unsigned int texture : _colorTextures)
+			if (texture != 0)
+				glDeleteTextures(1, &texture);
+		if (_depthTexture != 0)
+			glDeleteTextures(1, &_depthTexture);
 
 		_frameBuffer = 0;
-		_colorTexture = 0;
-		_depthBuffer = 0;
+		_colorTextures.fill(0);
+		_depthTexture = 0;
 		_width = 0;
 		_height = 0;
+		_sceneData = false;
 	}
 }
