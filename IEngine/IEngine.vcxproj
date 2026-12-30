@@ -238,6 +238,7 @@ opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
   <ItemGroup>
     <None Include="Engine\Rendering\PostProcessingShaders\Effects\ChromaticAberration.glsl" />
     <None Include="Engine\Rendering\PostProcessingShaders\Effects\DistanceFog.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\Effects\GammaCorrection.glsl" />
     <None Include="Engine\Rendering\PostProcessingShaders\ExamplePostProcessingEffect.glsl" />
     <None Include="Engine\Rendering\PostProcessingShaders\Passes\BrightPass.glsl" />
     <None Include="Engine\Rendering\PostProcessingShaders\Passes\Combine.glsl" />

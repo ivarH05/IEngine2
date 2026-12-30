@@ -451,5 +451,8 @@
     <None Include="Engine\Rendering\PostProcessingShaders\Effects\DistanceFog.glsl">
       <Filter>Engine\Rendering\PostProcessingShaders\Effects</Filter>
     </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\Effects\GammaCorrection.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders\Effects</Filter>
+    </None>
   </ItemGroup>
 </Project>

@@ -34,14 +34,7 @@ vec4 GetAlbedo()
 
 void main()
 {
-	vec4 colorLinear = GetAlbedo();
-
-	// apply gamma correction (assume ambientColor, diffuseColor and specColor
-	// have been linearized, i.e. have no gamma correction in them)
-	vec3 colorGammaCorrected = pow(vec3(colorLinear), vec3(1.0 / 2.2));
-
-	// use the gamma corrected color in the fragment
-	FragColor = vec4(colorGammaCorrected, colorLinear.a);
-	sceneBaseColor = colorLinear;
-	sceneLighting = vec4(1.0, 1.0, 1.0, colorLinear.a);
+	FragColor = GetAlbedo();
+	sceneBaseColor = FragColor;
+	sceneLighting = vec4(1.0, 1.0, 1.0, FragColor.a);
 }

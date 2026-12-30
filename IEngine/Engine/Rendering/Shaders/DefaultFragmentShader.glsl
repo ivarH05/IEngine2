@@ -133,13 +133,8 @@ void main()
 {
 	vec4 baseColor = GetAlbedo();
 	LightingData lighting = CalculateLightProperties();
-	vec4 colorLinear = vec4(lighting.shaded, baseColor.a);
+	FragColor = vec4(lighting.shaded, baseColor.a);
 
-	// apply gamma correction (assume ambientColor, diffuseColor and specColor
-	// have been linearized, i.e. have no gamma correction in them)
-	vec3 colorGammaCorrected = pow(colorLinear.rgb, vec3(1.0 / 2.2));
-	// use the gamma corrected color in the fragment
-	FragColor = vec4(colorGammaCorrected, colorLinear.a);
 	sceneBaseColor = baseColor;
 	sceneLighting = vec4(lighting.incoming, baseColor.a);
 	sceneWorldNormal = vec4(normalize(meshData.worldNormal), 1.0);

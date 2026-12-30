@@ -55,6 +55,7 @@ int main()
 	bloom->AddPass(shaderDir + "Combine.glsl", 1, { { "baseTexture", -1 } });
 	Graphics::AddPostProcessingEffect(bloom);
 	Graphics::AddPostProcessingEffect(new PostProcessingEffect("Engine/Rendering/PostProcessingShaders/Effects/ChromaticAberration.glsl"));
+	//Graphics::AddPostProcessingEffect(new PostProcessingEffect("Engine/Rendering/PostProcessingShaders/Effects/GammaCorrection.glsl"));
 
 	Pointer<Mesh> mesh = Mesh::Cube();
 
