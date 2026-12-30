@@ -31,6 +31,17 @@ namespace IEngine
         None
     };
 
+    enum class RenderStage
+    {
+        Automatic = -1,
+        Opaque,
+        AfterOpaque,
+        Transparent,
+        AfterTransparent,
+        AfterPostProcessing,
+        Count
+    };
+
     class MaterialDataUploader;
     class MeshDrawer;
     class Material : public Object
@@ -47,6 +58,7 @@ namespace IEngine
         bool _depthWriteEnabled = true;
         CullingMode _faceCullingMode = CullingMode::BackFace;
         bool _transparent = false;
+        RenderStage _renderStage = RenderStage::Automatic;
 
         friend class MaterialDataUploader;
         friend class MeshDrawer;
@@ -74,6 +86,9 @@ namespace IEngine
         void SetCullingMode(CullingMode mode);
         void SetTransparency(bool transparent);
         bool IsTransparent() const;
+        void SetRenderStage(RenderStage stage);
+
+        RenderStage GetRenderStage() const;
         virtual void OnDestroy() override;
     };
 }

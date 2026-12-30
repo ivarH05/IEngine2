@@ -85,6 +85,19 @@ namespace IEngine
 		return _transparent;
 	}
 
+	void Material::SetRenderStage(RenderStage stage)
+	{
+		_renderStage = stage;
+	}
+
+	RenderStage Material::GetRenderStage() const
+	{
+		if (_renderStage != RenderStage::Automatic)
+			return _renderStage;
+
+		return _transparent ? RenderStage::Transparent : RenderStage::Opaque;
+	}
+
 	void Material::OnDestroy()
 	{
 		Graphics::ReleaseMaterial(this);

@@ -178,8 +178,12 @@ namespace IEngine
 	{
 		if (_window != nullptr)
 		{
-			MeshDrawer::DrawTransparent(_rendererResources);
-			PostProcessor::EndFrame(_rendererResources, _framebufferWidth, _framebufferHeight);
+			MeshDrawer::DrawStage(_rendererResources, RenderStage::AfterOpaque);
+			MeshDrawer::DrawStage(_rendererResources, RenderStage::Transparent);
+			MeshDrawer::DrawStage(_rendererResources, RenderStage::AfterTransparent);
+			PostProcessor::ApplyPostProcessing(_rendererResources, _framebufferWidth, _framebufferHeight);
+			MeshDrawer::DrawStage(_rendererResources, RenderStage::AfterPostProcessing);
+			PostProcessor::Present(_framebufferWidth, _framebufferHeight);
 			glfwSwapBuffers(_window);
 		}
 	}

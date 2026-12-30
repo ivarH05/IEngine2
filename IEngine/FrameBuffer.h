@@ -28,6 +28,8 @@ namespace IEngine
 
 		bool ResizeBuffer(int width, int height, bool sceneData = false, Format colorFormat = Format::Byte);
 		void Bind() const;
+		void SetDrawBufferCount(int count) const;
+		void CopyColorTo(const FrameBuffer& target) const;
 		void DisplayOnScreen(int screenWidth, int screenHeight) const;
 		void Release();
 

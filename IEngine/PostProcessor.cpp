@@ -196,7 +196,7 @@ namespace IEngine
 		_renderingToFrameBuffer = _sceneBuffer.ResizeBuffer(width, height, true);
 		if (_renderingToFrameBuffer)
 		{
-			_sceneBuffer.Bind();
+			_sceneBuffer.SetDrawBufferCount(FrameBuffer::SceneAttachmentCount);
 			for (int i = 1; i < FrameBuffer::SceneAttachmentCount; ++i)
 			{
 				glColorMaski(i, GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
@@ -233,10 +233,23 @@ namespace IEngine
 		}
 	}
 
-	void PostProcessor::EndFrame(RendererResourceManager& resources, int width, int height)
+	void PostProcessor::ApplyPostProcessing(RendererResourceManager& resources, int width, int height)
+	{
+		if (!_renderingToFrameBuffer)
+			return;
+
+		const FrameBuffer& result = ApplyEffects(resources, width, height);
+		// Later stages only write color, leaving the scene data attachments untouched.
+		_sceneBuffer.SetDrawBufferCount(1);
+		if (&result != &_sceneBuffer)
+			result.CopyColorTo(_sceneBuffer);
+		_sceneBuffer.Bind();
+	}
+
+	void PostProcessor::Present(int width, int height)
 	{
 		if (_renderingToFrameBuffer)
-			ApplyEffects(resources, width, height).DisplayOnScreen(width, height);
+			_sceneBuffer.DisplayOnScreen(width, height);
 	}
 
 	void PostProcessor::Shutdown()

@@ -16,7 +16,8 @@ namespace IEngine
 		static void BeginFrame(int width, int height);
 		static void ClearSceneData();
 		static void SetSceneOutputs(unsigned int program, bool transparent, bool writesDepth);
-		static void EndFrame(RendererResourceManager& resources, int width, int height);
+		static void ApplyPostProcessing(RendererResourceManager& resources, int width, int height);
+		static void Present(int width, int height);
 		static void Shutdown();
 	};
 }

@@ -82,6 +82,22 @@ namespace IEngine
 		glBindFramebuffer(GL_FRAMEBUFFER, _frameBuffer);
 	}
 
+	void FrameBuffer::SetDrawBufferCount(int count) const
+	{
+		std::array<GLenum, SceneAttachmentCount> drawBuffers{};
+		for (int i = 0; i < count; ++i)
+			drawBuffers[i] = GL_COLOR_ATTACHMENT0 + i;
+		Bind();
+		glDrawBuffers(count, drawBuffers.data());
+	}
+
+	void FrameBuffer::CopyColorTo(const FrameBuffer& target) const
+	{
+		glBindFramebuffer(GL_READ_FRAMEBUFFER, _frameBuffer);
+		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, target._frameBuffer);
+		glBlitFramebuffer(0, 0, _width, _height, 0, 0, target._width, target._height, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+	}
+
 	void FrameBuffer::DisplayOnScreen(int screenWidth, int screenHeight) const
 	{
 		glBindFramebuffer(GL_READ_FRAMEBUFFER, _frameBuffer);
