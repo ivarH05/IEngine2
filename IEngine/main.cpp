@@ -16,6 +16,7 @@
 #include "Button.h"
 #include "UIEventSystem.h"
 #include <iostream>
+#include <string>
 #include "TextArea.h"
 #include "SampleCameraMover.h"
 #include "SampleFPSCounter.h"
@@ -27,8 +28,34 @@ int main()
 {
 	if (!Graphics::Initialize(1280, 720, "IEngine"))
 		return -1;
-	Graphics::SetAmbientLight(Color(0.0f, 0.0f, 0.0f));
-	Graphics::AddPostProcessingEffect(new PostProcessingEffect("Engine/Rendering/Shaders/BlueOnlyFragmentShader.glsl"));
+	Graphics::SetAmbientLight(Color(0.15f, 0.17f, 0.25f));
+	Graphics::AddPostProcessingEffect(new PostProcessingEffect("Engine/Rendering/PostProcessingShaders/Effects/DistanceFog.glsl"));
+	Pointer<PostProcessingEffect> bloom = new PostProcessingEffect();
+	bloom->SetUniform("threshold", 0.45f);
+	bloom->SetUniform("intensity", 0.3f);
+	const std::string shaderDir = "Engine/Rendering/PostProcessingShaders/Passes/";
+	bloom->AddPass(shaderDir + "BrightPass.glsl", 2);
+	constexpr int levelCount = 4;
+	constexpr int passesPerLevel = 3;
+	for (int level = 0; level < levelCount; ++level)
+	{
+		const int divisor = 2 << level;
+		if (level > 0)
+			bloom->AddPass(shaderDir + "Downsample.glsl", divisor);
+		bloom->AddPass(shaderDir + "GaussianBlur.glsl", divisor)->SetUniform("direction", Vector2(1.0f, 0.0f));
+		bloom->AddPass(shaderDir + "GaussianBlur.glsl", divisor)->SetUniform("direction", Vector2(0.0f, 1.0f));
+	}
+	for (int level = levelCount - 2; level >= 0; --level)
+	{
+		const int divisor = 2 << level;
+		bloom->AddPass(shaderDir + "Upsample.glsl", divisor);
+		bloom->AddPass(shaderDir + "Combine.glsl", divisor, { { "baseTexture", 2 + passesPerLevel * level } })->SetUniform("intensity", 0.5f);
+	}
+	bloom->AddPass(shaderDir + "Upsample.glsl");
+	bloom->AddPass(shaderDir + "Combine.glsl", 1, { { "baseTexture", -1 } });
+	Graphics::AddPostProcessingEffect(bloom);
+	Graphics::AddPostProcessingEffect(new PostProcessingEffect("Engine/Rendering/PostProcessingShaders/Effects/ChromaticAberration.glsl"));
+	//Graphics::AddPostProcessingEffect(new PostProcessingEffect("Engine/Rendering/PostProcessingShaders/Effects/GammaCorrection.glsl"));
 
 	Pointer<Mesh> mesh = Mesh::Cube();
 
@@ -97,15 +124,15 @@ int main()
 
 	Pointer<GameObject> light = new GameObject();
 	light->AddComponent<PointLight>();
-	light->GetComponent<PointLight>()->SetBrightness(2.5f);
-	light->GetComponent<PointLight>()->SetColor(Color(0.8f, 0.75f, 0.35f));
+	light->GetComponent<PointLight>()->SetBrightness(3.5f);
+	light->GetComponent<PointLight>()->SetColor(Color(0.8f, 0.75f, 0.2f));
 	light->transform->SetPosition(Vector3(2.0f, 0, 1));
 
 
 	Pointer<GameObject> light2 = new GameObject();
 	light2->AddComponent<PointLight>();
-	light2->GetComponent<PointLight>()->SetBrightness(4.0f);
-	light2->GetComponent<PointLight>()->SetColor(Color(0.35f, 0.45f, 1.0f));
+	light2->GetComponent<PointLight>()->SetBrightness(8.0f);
+	light2->GetComponent<PointLight>()->SetColor(Color(0.2f, 0.45f, 1.0f));
 	light2->transform->SetPosition(Vector3(-3.0f, 0, 1));
 
 	Vector3 rot = Vector3::Zero();

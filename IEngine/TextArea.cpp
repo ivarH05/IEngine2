@@ -14,6 +14,7 @@ namespace IEngine
 		_material->SetDepthWriteEnabled(false);
 		_material->SetDepthTestEnabled(false);
 		_material->SetTransparency(true);
+		_material->SetRenderStage(RenderStage::AfterPostProcessing);
 		_meshRenderer->SetMaterial(_material);
 	}
 

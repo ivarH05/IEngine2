@@ -78,6 +78,12 @@ namespace IEngine
 			0.0f, 0.0f, -1.0f, 0.0f);
 	}
 
+	void Camera::GetClipPlanes(float& nearPlane, float& farPlane)
+	{
+		nearPlane = _instance == nullptr ? 0.01f : _instance->GetNearPlane();
+		farPlane = _instance == nullptr ? 1000.0f : _instance->GetFarPlane();
+	}
+
 	Vector3 Camera::GetPosition()
 	{
 		if (_instance == nullptr)

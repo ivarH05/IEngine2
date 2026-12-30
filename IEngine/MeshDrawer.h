@@ -7,6 +7,7 @@ namespace IEngine
 	struct Matrix4x4;
 	class Mesh;
 	class RendererResourceManager;
+	enum class RenderStage;
 
 	class MeshDrawer
 	{
@@ -14,7 +15,7 @@ namespace IEngine
 		static void BeginFrame(int screenWidth, int screenHeight);
 		static void RenderMesh(RendererResourceManager& resources, const Pointer<Mesh>& mesh,
 			const Pointer<Material>& material, const Matrix4x4& transform);
-		static void DrawTransparent(RendererResourceManager& resources);
+		static void DrawStage(RendererResourceManager& resources, RenderStage stage);
 
 	private:
 		static void DrawImmediately(RendererResourceManager& resources, const Pointer<Mesh>& mesh,

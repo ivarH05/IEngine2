@@ -1,27 +1,30 @@
 #include "MeshDrawer.h"
 #include <glad/glad.h>
+#include <array>
 #include <utility>
 #include <vector>
 #include "Camera.h"
+#include "Graphics.h"
 #include "LightingDataUploader.h"
 #include "Material.h"
 #include "MaterialDataUploader.h"
 #include "Matrix4x4.h"
 #include "Mesh.h"
+#include "PostProcessor.h"
 #include "RendererResourceManager.h"
 
 namespace IEngine
 {
 	namespace
 	{
-		struct TransparentDraw
+		struct QueuedDraw
 		{
 			Pointer<Mesh> mesh;
 			Pointer<Material> material;
 			Matrix4x4 transform;
 			float cameraDepth;
 		};
-		std::vector<TransparentDraw> _transparentDraws;
+		std::array<std::vector<QueuedDraw>, static_cast<std::size_t>(RenderStage::Count)> _stageQueues;
 		int _screenWidth = 1;
 		int _screenHeight = 1;
 		Matrix4x4 _viewMatrix = Matrix4x4::Identity();
@@ -39,9 +42,9 @@ namespace IEngine
 				0.0f, 0.0f, 0.0f, 1.0f);
 		}
 
-		void QuickSortTransparentDraws(std::vector<TransparentDraw>& draws,
-			std::vector<TransparentDraw>::difference_type low,
-			std::vector<TransparentDraw>::difference_type high)
+		void QuickSortDraws(std::vector<QueuedDraw>& draws,
+			std::vector<QueuedDraw>::difference_type low,
+			std::vector<QueuedDraw>::difference_type high)
 		{
 			while (low < high)
 			{
@@ -67,67 +70,24 @@ namespace IEngine
 				if (right - low < high - left)
 				{
 					if (low < right)
-						QuickSortTransparentDraws(draws, low, right);
+						QuickSortDraws(draws, low, right);
 					low = left;
 				}
 				else
 				{
 					if (left < high)
-						QuickSortTransparentDraws(draws, left, high);
+						QuickSortDraws(draws, left, high);
 					high = right;
 				}
 			}
 		}
 
-		GLenum ToOpenGLDepthFunction(DepthFunction function)
-		{
-			switch (function)
-			{
-			case DepthFunction::Never: return GL_NEVER;
-			case DepthFunction::Less: return GL_LESS;
-			case DepthFunction::Equal: return GL_EQUAL;
-			case DepthFunction::LessOrEqual: return GL_LEQUAL;
-			case DepthFunction::Greater: return GL_GREATER;
-			case DepthFunction::NotEqual: return GL_NOTEQUAL;
-			case DepthFunction::GreaterOrEqual: return GL_GEQUAL;
-			case DepthFunction::Always: return GL_ALWAYS;
-			default: return GL_LESS;
-			}
-		}
-
-		void SetDepthSettings(bool depthTest, DepthFunction depthFunction, bool depthWrite)
-		{
-			if (depthTest)
-				glEnable(GL_DEPTH_TEST);
-			else
-				glDisable(GL_DEPTH_TEST);
-
-			glDepthFunc(ToOpenGLDepthFunction(depthFunction));
-			glDepthMask(depthWrite ? GL_TRUE : GL_FALSE);
-		}
-
-		void SetFaceCulling(CullingMode mode)
-		{
-			switch (mode)
-			{
-			case CullingMode::BackFace:
-				glEnable(GL_CULL_FACE);
-				glCullFace(GL_BACK);
-				break;
-			case CullingMode::FrontFace:
-				glEnable(GL_CULL_FACE);
-				glCullFace(GL_FRONT);
-				break;
-			case CullingMode::None:
-				glDisable(GL_CULL_FACE);
-				break;
-			}
-		}
 	}
 
 	void MeshDrawer::BeginFrame(int screenWidth, int screenHeight)
 	{
-		_transparentDraws.clear();
+		for (std::vector<QueuedDraw>& queue : _stageQueues)
+			queue.clear();
 		_screenWidth = screenWidth;
 		_screenHeight = screenHeight;
 		_viewMatrix = Camera::GetViewMatrix();
@@ -137,7 +97,8 @@ namespace IEngine
 	void MeshDrawer::RenderMesh(RendererResourceManager& resources, const Pointer<Mesh>& mesh,
 		const Pointer<Material>& material, const Matrix4x4& transform)
 	{
-		if (material->IsTransparent())
+		const RenderStage stage = material->GetRenderStage();
+		if (stage != RenderStage::Opaque)
 		{
 			const Vector3 worldPosition(transform.m03, transform.m13, transform.m23);
 
@@ -145,22 +106,23 @@ namespace IEngine
 			if (material->_depthTestEnabled)
 				cameraDepth = (_viewMatrix * worldPosition).z;
 
-			_transparentDraws.push_back({ mesh, material, transform, cameraDepth });
+			_stageQueues[static_cast<std::size_t>(stage)].push_back({ mesh, material, transform, cameraDepth });
 			return;
 		}
 
 		DrawImmediately(resources, mesh, material, transform);
 	}
 
-	void MeshDrawer::DrawTransparent(RendererResourceManager& resources)
+	void MeshDrawer::DrawStage(RendererResourceManager& resources, RenderStage stage)
 	{
-		if (_transparentDraws.size() > 1)
-			QuickSortTransparentDraws(_transparentDraws, 0, static_cast<std::vector<TransparentDraw>::difference_type>(_transparentDraws.size() - 1));
+		std::vector<QueuedDraw>& queue = _stageQueues[static_cast<std::size_t>(stage)];
+		if (queue.size() > 1)
+			QuickSortDraws(queue, 0, static_cast<std::vector<QueuedDraw>::difference_type>(queue.size() - 1));
 
-		for (const TransparentDraw& draw : _transparentDraws)
+		for (const QueuedDraw& draw : queue)
 			DrawImmediately(resources, draw.mesh, draw.material, draw.transform);
 
-		_transparentDraws.clear();
+		queue.clear();
 	}
 
 	void MeshDrawer::DrawImmediately(RendererResourceManager& resources, const Pointer<Mesh>& mesh,
@@ -170,8 +132,12 @@ namespace IEngine
 		if (materialData.shaderProgram == 0)
 			return;
 
-		SetFaceCulling(material->_faceCullingMode);
-		SetDepthSettings(material->_depthTestEnabled, material->_depthFunction, material->_depthWriteEnabled);
+		Graphics::SetCullingMode(material->_faceCullingMode);
+		Graphics::SetDepthTest(material->_depthTestEnabled);
+		Graphics::SetDepthFunction(material->_depthFunction);
+		Graphics::SetDepthWrite(material->_depthWriteEnabled);
+		PostProcessor::SetSceneOutputs(materialData.shaderProgram, material->IsTransparent(),
+			material->_depthTestEnabled && material->_depthWriteEnabled);
 
 		glUseProgram(materialData.shaderProgram);
 		MaterialDataUploader::PushTransformData(materialData, transform, _viewMatrix, _projectionMatrix,

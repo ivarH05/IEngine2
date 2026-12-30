@@ -236,10 +236,19 @@ opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     <ClInclude Include="Vector4.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Engine\Rendering\Shaders\ExamplePostProcessingEffect.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\Effects\ChromaticAberration.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\Effects\DistanceFog.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\Effects\GammaCorrection.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\ExamplePostProcessingEffect.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\Passes\BrightPass.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\Passes\Combine.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\Passes\Downsample.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\Passes\GaussianBlur.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\Passes\Upsample.glsl" />
+    <None Include="Engine\Rendering\PostProcessingShaders\PostProcessingVertexShader.glsl" />
     <None Include="Engine\Rendering\Shaders\DefaultFragmentShader.glsl" />
+    <None Include="Engine\Rendering\Shaders\DefaultLightingShader.glsl" />
     <None Include="Engine\Rendering\Shaders\DefaultVertexShader.glsl" />
-    <None Include="Engine\Rendering\Shaders\PostProcessingVertexShader.glsl" />
     <None Include="Engine\Rendering\Shaders\SpriteFragmentShader.glsl" />
     <None Include="Engine\Rendering\Shaders\SpriteVertexShader.glsl" />
     <None Include="GameObject.inl" />

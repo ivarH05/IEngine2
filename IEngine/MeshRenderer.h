@@ -23,6 +23,11 @@ namespace IEngine
             _material = value;
         }
 
+        Pointer<Material> GetMaterial() const
+        {
+            return _material;
+        }
+
         void OnRender()
         {
             if (!_mesh || !_material)

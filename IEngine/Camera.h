@@ -19,6 +19,7 @@ namespace IEngine
 		static Matrix4x4 GetViewMatrix();
 		static Matrix4x4 GetProjectionMatrix();
 		static Vector3 GetPosition();
+		static void GetClipPlanes(float& nearPlane, float& farPlane);
 
 	private:
 		float _fieldOfView = 60.0f;

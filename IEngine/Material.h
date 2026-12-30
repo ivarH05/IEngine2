@@ -31,6 +31,17 @@ namespace IEngine
         None
     };
 
+    enum class RenderStage
+    {
+        Automatic = -1,
+        Opaque,
+        AfterOpaque,
+        Transparent,
+        AfterTransparent,
+        AfterPostProcessing,
+        Count
+    };
+
     class MaterialDataUploader;
     class MeshDrawer;
     class Material : public Object
@@ -40,12 +51,14 @@ namespace IEngine
 
         std::string _vertexScript = "Engine/Rendering/Shaders/DefaultVertexShader.glsl";
         std::string _fragmentScript = "Engine/Rendering/Shaders/DefaultFragmentShader.glsl";
+        std::string _lightingScript = "Engine/Rendering/Shaders/DefaultLightingShader.glsl";
         std::unordered_map<std::string, UniformValue> _uniforms;
         bool _depthTestEnabled = true;
         DepthFunction _depthFunction = DepthFunction::Less;
         bool _depthWriteEnabled = true;
         CullingMode _faceCullingMode = CullingMode::BackFace;
         bool _transparent = false;
+        RenderStage _renderStage = RenderStage::Automatic;
 
         friend class MaterialDataUploader;
         friend class MeshDrawer;
@@ -55,9 +68,11 @@ namespace IEngine
 
     public:
         Material() = default;
-        void SetShaderFiles(std::string vertexPath, std::string fragmentPath);
+        // Pass a lighting path only if the fragment shader calls ApplyLighting.
+        void SetShaderFiles(std::string vertexPath, std::string fragmentPath, std::string lightingPath = "");
         const std::string& GetVertexShaderPath() const { return _vertexScript; }
         const std::string& GetFragmentShaderPath() const { return _fragmentScript; }
+        const std::string& GetLightingShaderPath() const { return _lightingScript; }
         void SetUniform(const std::string& name, int value);
         void SetUniform(const std::string& name, float value);
         void SetUniform(const std::string& name, const Vector2& value);
@@ -71,6 +86,9 @@ namespace IEngine
         void SetCullingMode(CullingMode mode);
         void SetTransparency(bool transparent);
         bool IsTransparent() const;
+        void SetRenderStage(RenderStage stage);
+
+        RenderStage GetRenderStage() const;
         virtual void OnDestroy() override;
     };
 }

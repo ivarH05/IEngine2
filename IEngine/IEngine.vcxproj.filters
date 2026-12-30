@@ -386,9 +386,18 @@
     <Filter Include="Core\Memory\Pointers">
       <UniqueIdentifier>{738333f5-8389-4c1b-9b81-a0339064187f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\Rendering\PostProcessingShaders\Passes">
+      <UniqueIdentifier>{7cb22c9b-1676-4aad-9e87-4dcab095abf3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Engine\Rendering\PostProcessingShaders\Effects">
+      <UniqueIdentifier>{0206a501-ff68-4c50-b241-7c9bd32f363c}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="Engine\Rendering\Shaders\DefaultFragmentShader.glsl">
+      <Filter>Engine\Rendering\Shaders</Filter>
+    </None>
+    <None Include="Engine\Rendering\Shaders\DefaultLightingShader.glsl">
       <Filter>Engine\Rendering\Shaders</Filter>
     </None>
     <None Include="Engine\Rendering\Shaders\DefaultVertexShader.glsl">
@@ -409,14 +418,38 @@
     <None Include="Engine\Rendering\Shaders\SpriteFragmentShader.glsl">
       <Filter>Engine\Rendering\Shaders</Filter>
     </None>
-    <None Include="Engine\Rendering\Shaders\ExamplePostProcessingEffect.glsl">
-      <Filter>Engine\Rendering\PostProcessingShaders</Filter>
-    </None>
-    <None Include="Engine\Rendering\Shaders\PostProcessingVertexShader.glsl">
-      <Filter>Engine\Rendering\PostProcessingShaders</Filter>
-    </None>
     <None Include="Pointer.inl">
       <Filter>Core\Memory\Pointers</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\ExamplePostProcessingEffect.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\PostProcessingVertexShader.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\Passes\BrightPass.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders\Passes</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\Passes\Combine.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders\Passes</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\Passes\Downsample.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders\Passes</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\Passes\GaussianBlur.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders\Passes</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\Passes\Upsample.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders\Passes</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\Effects\ChromaticAberration.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders\Effects</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\Effects\DistanceFog.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders\Effects</Filter>
+    </None>
+    <None Include="Engine\Rendering\PostProcessingShaders\Effects\GammaCorrection.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders\Effects</Filter>
     </None>
   </ItemGroup>
 </Project>
