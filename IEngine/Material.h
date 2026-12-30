@@ -31,7 +31,8 @@ namespace IEngine
         None
     };
 
-    class Graphics;
+    class MaterialDataUploader;
+    class MeshDrawer;
     class Material : public Object
     {
     private:
@@ -46,9 +47,14 @@ namespace IEngine
         CullingMode _faceCullingMode = CullingMode::BackFace;
         bool _transparent = false;
 
-        friend class Graphics;
+        friend class MaterialDataUploader;
+        friend class MeshDrawer;
+
+    protected:
+        Material(std::string vertexPath, std::string fragmentPath);
 
     public:
+        Material() = default;
         void SetShaderFiles(std::string vertexPath, std::string fragmentPath);
         const std::string& GetVertexShaderPath() const { return _vertexScript; }
         const std::string& GetFragmentShaderPath() const { return _fragmentScript; }

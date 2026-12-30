@@ -111,7 +111,7 @@ namespace IEngine
 	{
 		float mag = Magnitude();
 		if (mag == 0.0f)
-			return Vector3::Zero(); // can't normalize a zero vector
+			return Vector3::Zero();
 		return *this / mag;
 	}
 

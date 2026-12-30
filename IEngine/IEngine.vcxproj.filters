@@ -10,12 +10,6 @@
     <ClCompile Include="External\glad\src\glad.c">
       <Filter>External</Filter>
     </ClCompile>
-    <ClCompile Include="Object.cpp">
-      <Filter>Core</Filter>
-    </ClCompile>
-    <ClCompile Include="PointerControlBlock.inl">
-      <Filter>Core\Memory</Filter>
-    </ClCompile>
     <ClCompile Include="Vector3.cpp">
       <Filter>Core\Math</Filter>
     </ClCompile>
@@ -58,9 +52,6 @@
     <ClCompile Include="Time.cpp">
       <Filter>Core\Input</Filter>
     </ClCompile>
-    <ClCompile Include="Lighting.cpp">
-      <Filter>Core\Rendering</Filter>
-    </ClCompile>
     <ClCompile Include="Camera.cpp">
       <Filter>Core\Rendering\Components</Filter>
     </ClCompile>
@@ -72,12 +63,6 @@
     </ClCompile>
     <ClCompile Include="LightSourceData.cpp">
       <Filter>Core\Rendering\Data</Filter>
-    </ClCompile>
-    <ClCompile Include="RendererResourceManager.cpp">
-      <Filter>Core\Rendering</Filter>
-    </ClCompile>
-    <ClCompile Include="ObjectManager.cpp">
-      <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Texture2D.cpp">
       <Filter>Core\Rendering\Data</Filter>
@@ -130,6 +115,39 @@
     <ClCompile Include="PointLight.cpp">
       <Filter>Rendering\Components\Lights</Filter>
     </ClCompile>
+    <ClCompile Include="FrameBuffer.cpp">
+      <Filter>Core\Rendering\PostProcessing</Filter>
+    </ClCompile>
+    <ClCompile Include="PostProcessingEffect.cpp">
+      <Filter>Core\Rendering\PostProcessing</Filter>
+    </ClCompile>
+    <ClCompile Include="PostProcessor.cpp">
+      <Filter>Core\Rendering\PostProcessing</Filter>
+    </ClCompile>
+    <ClCompile Include="Lighting.cpp">
+      <Filter>Core\Rendering\Utility</Filter>
+    </ClCompile>
+    <ClCompile Include="LightingDataUploader.cpp">
+      <Filter>Core\Rendering\Utility</Filter>
+    </ClCompile>
+    <ClCompile Include="MaterialDataUploader.cpp">
+      <Filter>Core\Rendering\Utility</Filter>
+    </ClCompile>
+    <ClCompile Include="MeshDrawer.cpp">
+      <Filter>Core\Rendering\Utility</Filter>
+    </ClCompile>
+    <ClCompile Include="RendererResourceManager.cpp">
+      <Filter>Core\Rendering\Utility</Filter>
+    </ClCompile>
+    <ClCompile Include="Object.cpp">
+      <Filter>Core\Memory\ObjectManagement</Filter>
+    </ClCompile>
+    <ClCompile Include="ObjectManager.cpp">
+      <Filter>Core\Memory\ObjectManagement</Filter>
+    </ClCompile>
+    <ClCompile Include="PointerControlBlock.inl">
+      <Filter>Core\Memory\Pointers</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Vector3.h">
@@ -137,15 +155,6 @@
     </ClInclude>
     <ClInclude Include="GameObject.h">
       <Filter>Core\Scene</Filter>
-    </ClInclude>
-    <ClInclude Include="Object.h">
-      <Filter>Core</Filter>
-    </ClInclude>
-    <ClInclude Include="Pointer.h">
-      <Filter>Core\Memory</Filter>
-    </ClInclude>
-    <ClInclude Include="PointerControlBlock.h">
-      <Filter>Core\Memory</Filter>
     </ClInclude>
     <ClInclude Include="Mathf.h">
       <Filter>Core\Math</Filter>
@@ -189,9 +198,6 @@
     <ClInclude Include="Time.h">
       <Filter>Core\Input</Filter>
     </ClInclude>
-    <ClInclude Include="Lighting.h">
-      <Filter>Core\Rendering</Filter>
-    </ClInclude>
     <ClInclude Include="Camera.h">
       <Filter>Core\Rendering\Components</Filter>
     </ClInclude>
@@ -201,14 +207,8 @@
     <ClInclude Include="LightSourceData.h">
       <Filter>Core\Rendering\Data</Filter>
     </ClInclude>
-    <ClInclude Include="RendererResourceManager.h">
-      <Filter>Core\Rendering</Filter>
-    </ClInclude>
     <ClInclude Include="Event.h">
       <Filter>Core\Memory</Filter>
-    </ClInclude>
-    <ClInclude Include="ObjectManager.h">
-      <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Texture2D.h">
       <Filter>Core\Rendering\Data</Filter>
@@ -260,6 +260,42 @@
     </ClInclude>
     <ClInclude Include="PointLight.h">
       <Filter>Rendering\Components\Lights</Filter>
+    </ClInclude>
+    <ClInclude Include="FrameBuffer.h">
+      <Filter>Core\Rendering\PostProcessing</Filter>
+    </ClInclude>
+    <ClInclude Include="PostProcessingEffect.h">
+      <Filter>Core\Rendering\PostProcessing</Filter>
+    </ClInclude>
+    <ClInclude Include="PostProcessor.h">
+      <Filter>Core\Rendering\PostProcessing</Filter>
+    </ClInclude>
+    <ClInclude Include="Lighting.h">
+      <Filter>Core\Rendering\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="LightingDataUploader.h">
+      <Filter>Core\Rendering\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="MaterialDataUploader.h">
+      <Filter>Core\Rendering\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="MeshDrawer.h">
+      <Filter>Core\Rendering\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="RendererResourceManager.h">
+      <Filter>Core\Rendering\Utility</Filter>
+    </ClInclude>
+    <ClInclude Include="Pointer.h">
+      <Filter>Core\Memory\Pointers</Filter>
+    </ClInclude>
+    <ClInclude Include="Object.h">
+      <Filter>Core\Memory\ObjectManagement</Filter>
+    </ClInclude>
+    <ClInclude Include="ObjectManager.h">
+      <Filter>Core\Memory\ObjectManagement</Filter>
+    </ClInclude>
+    <ClInclude Include="PointerControlBlock.h">
+      <Filter>Core\Memory\Pointers</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -335,6 +371,21 @@
     <Filter Include="Rendering\Components\Lights">
       <UniqueIdentifier>{076f0b93-de20-4b54-8dfc-5c33433b03ee}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Engine\Rendering\PostProcessingShaders">
+      <UniqueIdentifier>{a5a6ea1f-dc4a-4fb0-9e34-9a8e86c64ad4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\Rendering\PostProcessing">
+      <UniqueIdentifier>{2f127315-d194-4e3a-81ce-c141baa9f9f3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\Rendering\Utility">
+      <UniqueIdentifier>{fa252e9a-58b9-436a-a2b9-4a5f3cecdfac}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\Memory\ObjectManagement">
+      <UniqueIdentifier>{fa3af6ed-ee7d-48ee-9c71-066555cafee8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Core\Memory\Pointers">
+      <UniqueIdentifier>{738333f5-8389-4c1b-9b81-a0339064187f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="Engine\Rendering\Shaders\DefaultFragmentShader.glsl">
@@ -342,9 +393,6 @@
     </None>
     <None Include="Engine\Rendering\Shaders\DefaultVertexShader.glsl">
       <Filter>Engine\Rendering\Shaders</Filter>
-    </None>
-    <None Include="Pointer.inl">
-      <Filter>Core\Memory</Filter>
     </None>
     <None Include="GameObject.inl">
       <Filter>Core\Scene</Filter>
@@ -360,6 +408,15 @@
     </None>
     <None Include="Engine\Rendering\Shaders\SpriteFragmentShader.glsl">
       <Filter>Engine\Rendering\Shaders</Filter>
+    </None>
+    <None Include="Engine\Rendering\Shaders\ExamplePostProcessingEffect.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders</Filter>
+    </None>
+    <None Include="Engine\Rendering\Shaders\PostProcessingVertexShader.glsl">
+      <Filter>Engine\Rendering\PostProcessingShaders</Filter>
+    </None>
+    <None Include="Pointer.inl">
+      <Filter>Core\Memory\Pointers</Filter>
     </None>
   </ItemGroup>
 </Project>

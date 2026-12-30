@@ -4,6 +4,11 @@
 
 namespace IEngine
 {
+	Material::Material(std::string vertexPath, std::string fragmentPath)
+		: _vertexScript(std::move(vertexPath)), _fragmentScript(std::move(fragmentPath))
+	{
+	}
+
 	void Material::SetShaderFiles(std::string vertexPath, std::string fragmentPath)
 	{
 		if (_vertexScript == vertexPath && _fragmentScript == fragmentPath)

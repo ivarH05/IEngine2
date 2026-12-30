@@ -10,6 +10,7 @@ namespace IEngine
 	class Material;
 	struct Matrix4x4;
 	class Mesh;
+	class PostProcessingEffect;
 	class Texture2D;
 
 	class Graphics
@@ -19,6 +20,9 @@ namespace IEngine
 		static bool IsWindowOpen();
 		static void PollEvents();
 		static void SetAmbientLight(const Color& color);
+		static void AddPostProcessingEffect(const Pointer<PostProcessingEffect>& effect);
+		static void RemovePostProcessingEffect(const Pointer<PostProcessingEffect>& effect);
+		static void ClearPostProcessingEffects();
 		static void BeginFrame(double depth = 1.0);
 		static void EndFrame();
 		static void RenderMesh(const Pointer<Mesh> mesh, const Pointer<Material> material, const Matrix4x4& transform);
@@ -34,9 +38,6 @@ namespace IEngine
 		static void ReleaseMaterial(const Pointer<Material> material);
 		static void ReleaseMesh(const Pointer<Mesh> mesh);
 		static void ReleaseTexture(Texture2D* texture);
-		static void PushUniformMaterialData(const Pointer<Material>& material, unsigned int shaderProgram);
-		static void DepthSort();
-		static void RenderMeshImmediately(const Pointer<Mesh>& mesh, const Pointer<Material>& material, const Matrix4x4& transform);
 	};
 }
 

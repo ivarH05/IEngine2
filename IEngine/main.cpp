@@ -19,6 +19,7 @@
 #include "TextArea.h"
 #include "SampleCameraMover.h"
 #include "SampleFPSCounter.h"
+#include "PostProcessingEffect.h"
 
 using namespace IEngine;
 
@@ -27,6 +28,7 @@ int main()
 	if (!Graphics::Initialize(1280, 720, "IEngine"))
 		return -1;
 	Graphics::SetAmbientLight(Color(0.0f, 0.0f, 0.0f));
+	Graphics::AddPostProcessingEffect(new PostProcessingEffect("Engine/Rendering/Shaders/BlueOnlyFragmentShader.glsl"));
 
 	Pointer<Mesh> mesh = Mesh::Cube();
 

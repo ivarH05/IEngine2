@@ -23,7 +23,6 @@ namespace IEngine
 		void OnAwake() override;
 
 	public:
-		// Text is UTF-8; it wraps and is clipped to the RectTransform.
 		void SetText(const std::string& text);
 		const std::string& GetText() const;
 		void SetFont(Pointer<Font> font);
